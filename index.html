@@ -191,8 +191,8 @@ h1.swap{animation:swapIn .45s var(--ease)}
 #ladBox::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1.4px) 0 0/18px 18px}
 #ladBox.win{animation:boxWin .9s ease-out}
 @keyframes boxWin{30%{box-shadow:0 20px 50px rgba(0,0,0,.5),inset 0 0 0 2px #ffd23f,0 0 50px rgba(255,190,40,.5)}}
-#ladBox.lose{animation:shake .45s}
-@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+#ladBox.lose{animation:boxLose .6s ease-out}
+@keyframes boxLose{30%{box-shadow:0 20px 50px rgba(0,0,0,.5),inset 0 0 0 2px #ff4d6d,0 0 40px rgba(255,77,109,.35)}}
 #ladder{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px}
 .rung{position:relative;height:clamp(27px,3.45vh,34px);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;
   font:900 17px var(--round);letter-spacing:.3px;font-variant-numeric:tabular-nums;color:#ffd77a;text-shadow:0 1px 0 rgba(0,0,0,.6);
@@ -267,6 +267,7 @@ h1.swap{animation:swapIn .45s var(--ease)}
 #bMsg{min-height:30px;font:900 22px var(--round);color:#ffd23f;margin-top:8px;text-align:center}
 #bonus .cta{max-width:330px;margin-top:6px;background:linear-gradient(135deg,#ff3b30,#ff9500)}
 #bonus .cta[hidden]{display:none}
+#bDone{background:linear-gradient(135deg,#16a34a,#4ade80)!important}
 
 /* ---------- Einstellungen ---------- */
 #sheet{position:fixed;inset:0;z-index:45;pointer-events:none}
@@ -388,17 +389,16 @@ nav button.on svg{transform:scale(1.12) rotate(-6deg)}
         <div id="ladMsg"></div>
         <div id="ladCtl"></div>
         <details class="rules"><summary>So läuft die Leiter ›</summary>
-          <p>Spielgeld, kein echtes Geld. Ein Start kostet 10 Punkte: Das Licht läuft über die unteren Stufen und bleibt stehen.</p>
-          <table id="oddsStart"></table>
+          <p>Spielgeld, kein echtes Geld (Start mit 100,00). Jeder Druck entscheidet sofort: eine Stufe hoch – oder 0. Die Chance ist immer fair (Wert jetzt ÷ Wert oben).</p>
+          <h4>Chance pro Druck</h4><table id="oddsStart"></table>
           <ul>
-            <li><b>Risiko</b>: Das Licht springt zwischen der nächsten Stufe und 0. Die Chance steht auf dem Knopf – sie ist immer fair (Wert jetzt ÷ Wert oben).</li>
-            <li><b>Ausspielung</b>: Kommst du von 160 per Risiko (50 : 50) auf „Ausspielung“, läuft das Licht über die oberen Stufen und bleibt irgendwo stehen – oder auf 0.</li>
+            <li><b>Ausspielung</b>: Von 2,40 geht es per Risiko auf „Ausspielung“. Dort läuft das Licht kurz über die oberen Stufen und bleibt stehen – oder auf 0.</li>
             <li><b>Teilen</b>: Der Unterschied zur Stufe darunter kommt sicher aufs Guthaben, du spielst eine Stufe tiefer weiter.</li>
-            <li><b>Kartenrisiko</b>: Dein Gewinn verlässt die Leiter. Rot oder Schwarz? Richtig = doppelt, falsch = 0. Jederzeit nehmen (bis 20.000).</li>
-            <li><b>Ganz oben (10.000)</b>: Nehmen – oder Bonusleiter. Dort bleibt das Licht zwischen 7.000 und 20.000 stehen.</li>
+            <li><b>Karte</b>: Dein Gewinn verlässt die Leiter. Rot oder Schwarz? Richtig = doppelt, falsch = 0 (bis 300,00).</li>
+            <li><b>Ganz oben (140,00)</b>: Nehmen – oder Bonusleiter. Dort sind 100,00 sicher, pro Druck geht es eine Stufe hoch. Du endest bei 100,00 oder bei 300,00.</li>
           </ul>
           <h4>Ausspielung landet auf …</h4><table id="oddsAus"></table>
-          <h4>Bonusleiter landet auf …</h4><table id="oddsBonus"></table>
+          <h4>Bonusleiter</h4><table id="oddsBonus"></table>
         </details>
       </div></div>
     </section>
@@ -428,9 +428,10 @@ nav button.on svg{transform:scale(1.12) rotate(-6deg)}
 
 <div id="bonus">
   <div class="btitle">BONUS</div>
-  <div class="bsub">10.000 eingesetzt – wo bleibt das Licht stehen?</div>
+  <div class="bsub">100,00 sind sicher – schaffst du es bis 300,00?</div>
   <div id="bLadder"></div>
   <div id="bMsg"></div>
+  <button class="cta" id="bPress"><span>Drücken</span></button>
   <button class="cta" id="bDone" hidden><span>Weiter</span></button>
 </div>
 
@@ -929,54 +930,55 @@ function checkNew(){
 $('#spinBtn').onclick=spin;hub.onclick=spin;wc.addEventListener('click',spin);
 
 /* =================================================================
-   LEITER (Spielgeld)
-   Hauptleiter 0 … 10.000 mit Ausspielungs-Stufe, oben Bonusleiter.
+   LEITER (Spielgeld, Beträge in Cent)
+   Hauptleiter 0 … 140 € mit Ausspielung, oben Bonusleiter 100–300 €.
+   Jeder Druck entscheidet sofort: eine Stufe hoch oder 0.
    ================================================================= */
-const LKEY='zufall-v1-leiter',STAKE=10,START=1000,CARD_MAX=20000;
+const LKEY='zufall-v1-leiter',STAKE=10,START=10000,CARD_MAX=30000;
 const A=6; // Stufe „Ausspielung“ (man bleibt dort nie stehen)
-// VAL[A]=320 ist der Durchschnittswert der Ausspielung → faire Risiko-Chance 160→A = 50 %
-const VAL=[0,10,20,40,80,160,320,300,500,800,1200,2000,3500,6000,10000],TOPK=VAL.length-1;
-const ODDS_START=[[0,62],[1,20],[2,9.5],[3,5],[4,2.4],[5,1.1]];                    // Ø 9,6 bei Einsatz 10
-const ODDS_AUS=[[0,25],[7,55],[8,12],[9,5],[10,1.8],[11,.8],[12,.3],[13,.08],[14,.02]]; // Ø 320
-const BONUS=[7000,9000,11000,13000,16000,20000],ODDS_B=BONUS.map((v,i)=>[i,[33,26,18,12,8,3][i]]); // Ø 10.070
+// VAL[A]=480 ist der Durchschnitt der Ausspielung → 2,40 → Ausspielung = 50 %
+const VAL=[0,15,30,60,120,240,480,400,800,1200,2000,3200,5200,8400,14000],TOPK=VAL.length-1;
+const P_START=.64; // 10 ct → 0,15 € (Ø 9,6 ct)
+const ODDS_AUS=[[0,32],[7,45],[8,13],[9,5.5],[10,2.6],[11,1.3],[12,.45],[13,.12],[14,.03]]; // Ø 4,81 €
+const BONUS=[10000,14000,18000,22000,26000,30000],P_BONUS=Math.pow(.2,1/5); // 100 € sicher, 300 € mit 20 %
 const SUITS=[['♥',1],['♦',1],['♣',0],['♠',0]],RANKS=['2','3','4','5','6','7','8','9','10','B','D','K','A'];
 function pickW(list){const tot=list.reduce((a,b)=>a+b[1],0);let x=rnd(1e6)/1e6*tot;for(const[k,w]of list){if(x<w)return k;x-=w}return list[list.length-1][0]}
 const pUp=k=>VAL[k]/VAL[k+1];
 const prevK=k=>k-1===A?A-1:k-1;
-const fmt=n=>Math.round(n).toLocaleString('de-DE');
+const fmt=c=>(c/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const eur=c=>fmt(c)+' €';
 const pct=p=>String(Math.round(p*1000)/10).replace('.',',')+' %';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
-let LD={v:2,bal:START,k:0,amt:0};
-try{const s=JSON.parse(localStorage.getItem(LKEY));if(s&&typeof s==='object'){
+let LD={v:3,bal:START,k:0,amt:0,b:-1};
+try{const s=JSON.parse(localStorage.getItem(LKEY));if(s&&s.v===3){
   const b=Math.floor(+s.bal);LD.bal=isFinite(b)&&b>=0?b:START;
-  if(s.v===2){LD.k=clamp(Math.floor(+s.k)||0,0,TOPK);if(LD.k===A)LD.k=0;LD.amt=clamp(Math.floor(+s.amt)||0,0,CARD_MAX)}
-  else{const old=[0,10,20,40,80,160,320,640,1280,2560,5120];LD.bal+=old[clamp(Math.floor(+s.k)||0,0,10)]||0} // alte Leiter: Stand auszahlen
+  LD.k=clamp(Math.floor(+s.k)||0,0,TOPK);if(LD.k===A)LD.k=0;
+  LD.amt=clamp(Math.floor(+s.amt)||0,0,CARD_MAX);LD.b=clamp(Math.floor(+s.b),-1,BONUS.length-1);if(!isFinite(LD.b))LD.b=-1;
 }}catch(e){}
 const lsave=()=>{try{localStorage.setItem(LKEY,JSON.stringify(LD))}catch(e){}};
 let lbusy=false,lnext=null,lhist=[];
 const lad=$('#ladder'),lctl=$('#ladCtl'),lbox=$('#ladBox');
 
-// Leiter bauen: oben breit, nach unten schmaler
 (function(){
   let h='';for(let k=TOPK;k>=0;k--){const w=k?48+k/TOPK*52:40;
     h+=`<div class="rung${k===A?' aus':''}${k===0?' zero':''}${k===TOPK?' top':''}" data-k="${k}" style="width:${w.toFixed(1)}%"><span>${k===A?'AUSSPIELUNG':fmt(VAL[k])}</span></div>`}
   lad.innerHTML=h;
   let b='';for(let i=BONUS.length-1;i>=0;i--)b+=`<div class="brung" data-i="${i}" style="width:${(72+i/(BONUS.length-1)*28).toFixed(1)}%">${fmt(BONUS[i])}</div>`;
   $('#bLadder').innerHTML=b;
-  const tbl=(l,f)=>l.map(([k,p])=>`<tr><td>${f(k)}</td><td>${String(p).replace('.',',')} %</td></tr>`).join('');
-  $('#oddsStart').innerHTML=tbl(ODDS_START,k=>k?fmt(VAL[k]):'0 (nichts)');
-  $('#oddsAus').innerHTML=tbl(ODDS_AUS,k=>k?fmt(VAL[k]):'0 (nichts)');
-  $('#oddsBonus').innerHTML=tbl(ODDS_B,i=>fmt(BONUS[i]));
+  $('#oddsStart').innerHTML=`<tr><td>Start 0,10 € → 0,15 €</td><td>${pct(P_START)}</td></tr>`+
+    VAL.slice(1,TOPK).map((v,i)=>i+1===A?'':`<tr><td>${fmt(v)} → ${i+2===A?'Ausspielung':fmt(VAL[i+2])}</td><td>${pct(pUp(i+1))}</td></tr>`).join('');
+  $('#oddsAus').innerHTML=ODDS_AUS.map(([k,p])=>`<tr><td>${k?fmt(VAL[k]):'0 (nichts)'}</td><td>${String(p).replace('.',',')} %</td></tr>`).join('');
+  $('#oddsBonus').innerHTML=`<tr><td>pro Stufe hoch</td><td>${pct(P_BONUS)}</td></tr><tr><td>bis 300,00 durchkommen</td><td>20 %</td></tr>`;
 })();
 const rung=k=>lad.querySelector(`.rung[data-k="${k}"]`);
 function light(k,cur){lad.querySelectorAll('.rung').forEach(r=>{const on=+r.dataset.k===k;r.classList.toggle('lit',on);r.classList.toggle('cur',on&&!!cur)})}
 function lmsg(t,c){const m=$('#ladMsg');m.textContent=t||'';m.style.color=c||'';m.classList.remove('pop');void m.offsetWidth;if(t)m.classList.add('pop')}
 function bumpEl(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
 function lstats(bump){
-  $('#ladBal').textContent=fmt(LD.bal);
+  $('#ladBal').textContent=eur(LD.bal);
   $('#ladCurL').textContent=LD.amt?'Kartenrisiko':'Gewinn';
-  $('#ladCur').textContent=LD.amt?fmt(LD.amt):LD.k?fmt(VAL[LD.k]):'–';
+  $('#ladCur').textContent=LD.amt?eur(LD.amt):LD.k?eur(VAL[LD.k]):'–';
   if(bump)bumpEl($('#ladBal'));
 }
 function boxFx(c){lbox.classList.remove('win','lose');void lbox.offsetWidth;lbox.classList.add(c)}
@@ -989,59 +991,56 @@ function lrender(){
   let h='';const dis=lbusy?' disabled':'';
   if(LD.amt){
     const can=LD.amt*2<=CARD_MAX;
-    h=`<div class="cardbox"><div class="cardamt"><small>Im Kartenrisiko</small>${fmt(LD.amt)}</div>
+    h=`<div class="cardbox"><div class="cardamt"><small>Im Kartenrisiko</small>${eur(LD.amt)}</div>
       <div class="cardrow">${cardHTML(lnext,!lnext)}</div>
       <div class="hist">${lhist.map(c=>`<i class="${SUITS[c.s][1]?'r':''}">${SUITS[c.s][0]}</i>`).join('')}</div></div>
       <div class="lgrid two">
-        <button class="lbtn red" data-a="red"${dis||(can?'':' disabled')}>♥ Rot<small>→ ${fmt(LD.amt*2)}</small></button>
-        <button class="lbtn black" data-a="black"${dis||(can?'':' disabled')}>♠ Schwarz<small>→ ${fmt(LD.amt*2)}</small></button>
-        <button class="lbtn take" data-a="take"${dis}>Nehmen · +${fmt(LD.amt)}</button></div>`;
+        <button class="lbtn red" data-a="red"${dis||(can?'':' disabled')}>♥ Rot<small>→ ${eur(LD.amt*2)}</small></button>
+        <button class="lbtn black" data-a="black"${dis||(can?'':' disabled')}>♠ Schwarz<small>→ ${eur(LD.amt*2)}</small></button>
+        <button class="lbtn take" data-a="take"${dis}>Nehmen · +${eur(LD.amt)}</button></div>`;
   }else if(!LD.k){
-    if(LD.bal<STAKE)h=`<button class="cta" id="lRefill"><span>Guthaben auffüllen (${fmt(START)})</span></button>`;
-    else h=`<button class="cta" id="lPlay"${dis}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v20M17 2v20M7 7h10M7 12h10M7 17h10"/></svg><span>Start · ${STAKE} Punkte</span></button>`;
+    if(LD.bal<STAKE)h=`<button class="cta" id="lRefill"><span>Guthaben auffüllen (${eur(START)})</span></button>`;
+    else h=`<button class="cta" id="lPlay"${dis}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v20M17 2v20M7 7h10M7 12h10M7 17h10"/></svg><span>Start · 0,10 € → 0,15</span></button>`;
   }else if(LD.k===TOPK){
     h=`<div class="lgrid two">
-      <button class="lbtn fire" data-a="bonus"${dis}>🔥 Bonusleiter<small>7.000 – 20.000</small></button>
-      <button class="lbtn take" data-a="take"${dis}>Nehmen · +${fmt(VAL[TOPK])}</button></div>`;
+      <button class="lbtn fire" data-a="bonus"${dis}>🔥 Bonusleiter<small>100,00 sicher · bis 300,00</small></button>
+      <button class="lbtn take" data-a="take"${dis}>Nehmen · +${eur(VAL[TOPK])}</button></div>`;
   }else{
     const k=LD.k,p=prevK(k);
     h=`<div class="lgrid">
       <button class="lbtn hot" data-a="risk"${dis}>Risiko<small>${k+1===A?'Ausspielung':fmt(VAL[k+1])} · ${pct(pUp(k))}</small></button>
-      <button class="lbtn" data-a="split"${dis||(k<2?' disabled':'')}>Teilen<small>${k<2?'ab 20':'+'+fmt(VAL[k]-VAL[p])+' sicher'}</small></button>
+      <button class="lbtn" data-a="split"${dis||(k<2?' disabled':'')}>Teilen<small>${k<2?'ab 0,30':'+'+fmt(VAL[k]-VAL[p])+' sicher'}</small></button>
       <button class="lbtn" data-a="card"${dis}>Karte<small>Rot / Schwarz</small></button>
-      <button class="lbtn take" data-a="take"${dis}>Nehmen · +${fmt(VAL[k])}</button></div>`;
+      <button class="lbtn take" data-a="take"${dis}>Nehmen · +${eur(VAL[k])}</button></div>`;
   }
   lctl.innerHTML=h;
   const p=$('#lPlay');if(p)p.onclick=lstart;
-  const r=$('#lRefill');if(r)r.onclick=()=>{LD.bal=START;lsave();lmsg('Guthaben wieder bei '+fmt(START));blip(700,.06);lrender();lstats(true)};
+  const r=$('#lRefill');if(r)r.onclick=()=>{LD.bal=START;lsave();lmsg('Guthaben wieder bei '+eur(START));blip(700,.06);lrender();lstats(true)};
   lctl.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>lact(b.dataset.a));
 }
 
-// Lauflicht: hoch und runter über „order“, wird langsamer, bleibt auf „target“ stehen
+// Lauflicht nur für die Ausspielung
 async function runLight(order,target,minLen,show,snd,slow){
   const ti=order.indexOf(target),path=[];let i=0,d=1;
   while(path.length<minLen||i!==ti){path.push(order[i]);if(i+d>=order.length||i+d<0)d=-d;i+=d;if(path.length>400)break}
   path.push(target);
-  for(let j=0;j<path.length;j++){const t=j/path.length;show(path[j]);snd(path[j]);await wait(28+(slow||330)*t*t*t)}
+  for(let j=0;j<path.length;j++){const t=j/path.length;show(path[j]);snd(path[j]);await wait(28+(slow||300)*t*t*t)}
 }
-function landed(k){
-  if(k){rungFx(k,'#ffd23f',26+k*4);boxFx('win');
-    if(k>=7){fanfare();confetti(innerWidth/2,innerHeight*.4,['#ffd23f','#ff9500','#fff6c2',...PAL],50+k*10,TAU,13)}else{tone(880,.16,'triangle',.1);tone(1320,.2,'triangle',.06,.08)}
-    if(navigator.vibrate)navigator.vibrate(30);
-  }else{boxFx('lose');tone(200,.3,'sawtooth',.045,0,90)}
+function upFx(k){
+  rungFx(k,'#ffd23f',22+k*4);boxFx('win');
+  if(k>=9){fanfare();confetti(innerWidth/2,innerHeight*.4,['#ffd23f','#ff9500','#fff6c2',...PAL],40+k*10,TAU,13)}
+  else{tone(700+k*60,.12,'triangle',.1);tone(1050+k*90,.16,'triangle',.06,.06)}
+  if(navigator.vibrate)navigator.vibrate(20);
 }
-async function lstart(){
-  if(lbusy||LD.k||LD.amt||LD.bal<STAKE)return;
-  lbusy=true;LD.bal-=STAKE;lsave();lmsg('');lrender();whoosh();
-  const res=pickW(ODDS_START);
-  await runLight([0,1,2,3,4,5],res,26,light,k=>tone(480+k*80,.04,'square',.025));
-  LD.k=res;lsave();lbusy=false;landed(res);
-  lmsg(res?fmt(VAL[res])+' – Risiko oder nehmen?':'Nichts – nochmal?',res?'#ffd23f':'var(--muted)');
+function lose(){
+  LD.k=0;LD.amt=0;lsave();light(0);boxFx('lose');tone(240,.3,'sawtooth',.05,0,80);if(navigator.vibrate)navigator.vibrate(60);
+  lmsg('Leider 0','#ff6b81');
+}
+function lstart(){
+  if(lbusy||LD.k||LD.amt||LD.bal<STAKE||LD.b>=0)return;
+  LD.bal-=STAKE;
+  if(rf()<P_START){LD.k=1;lsave();upFx(1);lmsg('0,15 – weiter drücken?','#ffd23f')}else lose();
   lrender();
-}
-async function lose(){
-  LD.k=0;LD.amt=0;lsave();light(0);boxFx('lose');tone(260,.35,'sawtooth',.05,0,80);if(navigator.vibrate)navigator.vibrate([60,40,60]);
-  lmsg('Verloren – zurück auf 0','#ff6b81');
 }
 async function lact(a){
   if(lbusy)return;
@@ -1049,66 +1048,77 @@ async function lact(a){
   if(a==='take'){
     const v=LD.amt||VAL[k];if(!v)return;
     if(!LD.amt)rungFx(k,'#4ade80',40);else{const r=lctl.getBoundingClientRect();sparks(r.left+r.width/2,r.top+40,'#4ade80',40)}
-    LD.bal+=v;LD.k=0;LD.amt=0;lnext=null;lhist=[];lsave();lmsg('+'+fmt(v)+' aufs Guthaben','#4ade80');
+    LD.bal+=v;LD.k=0;LD.amt=0;lnext=null;lhist=[];lsave();lmsg('+'+eur(v)+' aufs Guthaben','#4ade80');
     [784,988,1175].forEach((f,i)=>tone(f,.15,'triangle',.09,i*.07));if(v>=2000)fanfare();
     lrender();lstats(true);return;
   }
   if(a==='split'){if(k<2)return;const p=prevK(k),s=VAL[k]-VAL[p];LD.bal+=s;LD.k=p;lsave();rungFx(p,'#93c5fd',24);
-    lmsg('+'+fmt(s)+' gesichert, weiter mit '+fmt(VAL[p]),'#93c5fd');blip(740,.08);lrender();lstats(true);return}
+    lmsg('+'+eur(s)+' gesichert, weiter mit '+fmt(VAL[p]),'#93c5fd');blip(740,.08);lrender();lstats(true);return}
   if(a==='card'){LD.amt=VAL[k];LD.k=0;lnext=null;lhist=[];lsave();lmsg('Rot oder Schwarz?');blip(600,.05);lrender();return}
   if(a==='risk'){
-    lbusy=true;lmsg('');lrender();const win=rf()<pUp(k),up=k+1,n=16+rnd(4)*2+(win?0:1);
-    for(let i=0;i<n;i++){const t=i/n;light(i%2?up:0);tone(i%2?900:420,.05,'square',.03);await wait(55+270*t*t)}
-    if(!win){lbusy=false;lose();lrender();return}
+    const up=k+1;
+    if(rf()>=pUp(k)){lose();lrender();return}
     if(up===A){ // Ausspielung über die oberen Stufen
-      lmsg('AUSSPIELUNG!','#e9d5ff');rungFx(A,'#ec4899',40);fanfare();await wait(700);
+      lbusy=true;light(A);lmsg('AUSSPIELUNG!','#e9d5ff');rungFx(A,'#ec4899',40);fanfare();lrender();await wait(600);
       const res=pickW(ODDS_AUS);
-      await runLight([0,7,8,9,10,11,12,13,14],res,34,light,x=>tone(400+(x?x-6:0)*90,.04,'square',.025),380);
-      LD.k=res;lsave();lbusy=false;landed(res);
-      lmsg(res?'Ausspielung: '+fmt(VAL[res])+'!':'Ausspielung: leider 0',res?'#ffd23f':'#ff6b81');
+      await runLight([0,7,8,9,10,11,12,13,14],res,22,light,x=>tone(400+(x?x-6:0)*90,.04,'square',.025),260);
+      lbusy=false;
+      if(res){LD.k=res;lsave();upFx(res);lmsg('Ausspielung: '+eur(VAL[res])+'!','#ffd23f')}else{lose();lmsg('Ausspielung: leider 0','#ff6b81')}
       lrender();return;
     }
-    LD.k=up;lsave();lbusy=false;landed(up);
-    lmsg(up===TOPK?'GANZ OBEN! Nehmen oder Bonusleiter?':'Gewonnen! Jetzt '+fmt(VAL[up]),up===TOPK?'#ffd23f':'#4ade80');
+    LD.k=up;lsave();upFx(up);
+    lmsg(up===TOPK?'GANZ OBEN! Nehmen oder Bonusleiter?':fmt(VAL[up]),up===TOPK?'#ffd23f':'#4ade80');
     lrender();return;
   }
   if(a==='red'||a==='black'){
     if(LD.amt*2>CARD_MAX)return;
     lbusy=true;lnext={r:rnd(13),s:rnd(4)};lrender();
     const nc=lctl.querySelector('.pcard');nc.classList.add('down');void nc.offsetWidth;tone(500,.08,'triangle',.06);
-    await wait(60);nc.classList.remove('down');await wait(550);
+    await wait(40);nc.classList.remove('down');await wait(450);
     const win=(SUITS[lnext.s][1]===1)===(a==='red');lhist=[lnext,...lhist].slice(0,8);
     if(win){LD.amt*=2;lsave();const r=nc.getBoundingClientRect();sparks(r.left+r.width/2,r.top+r.height/2,'#ffd23f',30);
-      tone(660,.12,'triangle',.1);tone(990,.2,'triangle',.1,.1);lmsg('Richtig! Jetzt '+fmt(LD.amt),'#4ade80');await wait(700)}
-    else{await wait(300);lhist=[];lnext=null;lbusy=false;lose();lrender();return}
+      tone(660,.12,'triangle',.1);tone(990,.2,'triangle',.1,.1);lmsg('Richtig! Jetzt '+eur(LD.amt),'#4ade80');await wait(500)}
+    else{await wait(250);lhist=[];lnext=null;lbusy=false;lose();lrender();return}
     lnext=null;lbusy=false;lrender();return;
   }
-  if(a==='bonus'&&k===TOPK)bonusGame();
+  if(a==='bonus'&&k===TOPK){LD.k=0;LD.b=0;lsave();openBonus()}
 }
 
-/* ---------- Bonusleiter ---------- */
+/* ---------- Bonusleiter: 100 € sicher, pro Druck eine Stufe hoch – oder Ende bei 100 € ---------- */
 let embers=0;
 function bLight(i){document.querySelectorAll('.brung').forEach(r=>r.classList.toggle('lit',+r.dataset.i===i))}
-async function bonusGame(){
-  lbusy=true;lrender();const B=$('#bonus');$('#bMsg').textContent='';$('#bDone').hidden=true;bLight(-1);
-  B.classList.add('on');whoosh();embers=1;
-  await wait(900);
-  const res=pickW(ODDS_B);
-  await runLight([0,1,2,3,4,5],res,30,bLight,i=>tone(520+i*110,.05,'square',.03),420);
-  const v=BONUS[res];LD.bal+=v;LD.k=0;lsave();
-  const r=document.querySelector(`.brung[data-i="${res}"]`).getBoundingClientRect();
-  sparks(r.left+r.width/2,r.top+r.height/2,'#ffd23f',60);fanfare();if(navigator.vibrate)navigator.vibrate([40,40,120]);
-  for(let i=0;i<4;i++)setTimeout(()=>confetti(innerWidth*(.15+.23*i),innerHeight*.35,['#ffd23f','#ff9500','#ff3b30','#fff6c2'],80,TAU,15),i*220);
-  $('#bMsg').textContent='+'+fmt(v)+' Punkte!';$('#bDone').hidden=false;
+function bRender(){
+  const done=LD.b<0;
+  $('#bPress').hidden=done;$('#bDone').hidden=!done;
+  if(!done){bLight(LD.b);$('#bPress').querySelector('span').textContent=`Drücken → ${fmt(BONUS[LD.b+1])} · ${pct(P_BONUS)}`}
 }
+function openBonus(){
+  lbusy=true;lrender();$('#bMsg').textContent='';$('#bonus').classList.add('on');embers=1;whoosh();bRender();
+}
+function bPay(i,big){
+  const v=BONUS[i];LD.bal+=v;LD.b=-1;lsave();bLight(i);
+  const r=document.querySelector(`.brung[data-i="${i}"]`).getBoundingClientRect();
+  sparks(r.left+r.width/2,r.top+r.height/2,'#ffd23f',big?70:30);
+  if(big){fanfare();if(navigator.vibrate)navigator.vibrate([40,40,120]);
+    for(let j=0;j<4;j++)setTimeout(()=>confetti(innerWidth*(.15+.23*j),innerHeight*.35,['#ffd23f','#ff9500','#ff3b30','#fff6c2'],80,TAU,15),j*220)}
+  else tone(300,.3,'sawtooth',.04,0,150);
+  $('#bMsg').textContent=(big?'300,00 geschafft! ':'Ende bei 100,00 – ')+'+'+eur(v);bRender();
+}
+$('#bPress').onclick=()=>{
+  if(LD.b<0)return;
+  if(rf()<P_BONUS){LD.b++;lsave();const r=document.querySelector(`.brung[data-i="${LD.b}"]`).getBoundingClientRect();
+    sparks(r.left+r.width/2,r.top+r.height/2,'#ffd23f',30);tone(700+LD.b*120,.14,'triangle',.1);
+    if(LD.b===BONUS.length-1)bPay(LD.b,true);else{$('#bMsg').textContent=fmt(BONUS[LD.b]);bRender()}}
+  else bPay(0,false);
+};
 $('#bDone').onclick=()=>{$('#bonus').classList.remove('on');embers=0;lbusy=false;lmsg('Bonus ausgezahlt!','#ffd23f');lrender();lstats(true)};
-// Glut, die im Bonus von unten aufsteigt
 function emberFx(){
   if(!embers)return;
   for(let i=0;i<2;i++)parts.push({x:rf()*innerWidth,y:innerHeight+5,vx:(rf()-.5)*1.4,vy:-(2+rf()*3.5),g:-.015,dr:.995,r:0,vr:0,w:1.5+rf()*2.5,h:0,
     c:['#ffd23f','#ff9500','#ff3b30'][rnd(3)],t:0,life:90+rnd(80),k:9});
 }
 lrender();
+if(LD.b>=0)openBonus(); // Bonus war offen → weiter
 
 /* ---------- Hauptschleife ---------- */
 function frame(now){
