@@ -263,9 +263,13 @@ h1.swap{animation:swapIn .45s var(--ease)}
 .lbtn.take.half{grid-column:auto}
 .lost{text-align:center;font:900 38px var(--round);color:#ff4d6d;text-shadow:0 0 24px rgba(255,77,109,.5);animation:namePop .6s var(--spring)}
 .lostsub{text-align:center;color:var(--muted);font-size:14px;margin:2px 0 14px}
-.stakes{display:flex;align-items:center;gap:6px;margin-bottom:10px}
-.stakes span{font:800 11px var(--round);letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-right:2px}
-.stk{flex:1;padding:9px 0;border-radius:12px;font:900 15px var(--round);color:#ffd77a;background:linear-gradient(180deg,#2a1c0b,#120c05);border:2px solid #8a5a12;transition:transform .2s var(--spring)}
+.stklbl{font:800 11px var(--round);letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 2px 6px}
+.stakes{display:flex;align-items:center;gap:5px;margin-bottom:8px}
+.stakes.more{animation:chipIn .35s var(--spring)}
+.stk small{font-size:.6em;vertical-align:.55em;text-decoration:underline;text-underline-offset:2px}
+.stk.more{color:#fff;background:var(--card2);border-color:var(--line2);letter-spacing:1px}
+.stk.more.on2{border-color:var(--acc);color:var(--acc2)}
+.stk{flex:1;min-width:0;padding:9px 0;border-radius:12px;font:900 15px var(--round);color:#ffd77a;background:linear-gradient(180deg,#2a1c0b,#120c05);border:2px solid #8a5a12;transition:transform .2s var(--spring)}
 .stk.on{color:#2b1600;background:linear-gradient(180deg,#fff6c2,#ffd23f 45%,#f5a400);border-color:#fff6cc;box-shadow:0 0 14px rgba(255,200,40,.6)}
 .stk:disabled{opacity:.3}
 .stk:active{transform:scale(.92)}
@@ -327,6 +331,9 @@ h1.swap{animation:swapIn .45s var(--ease)}
 #waitRange::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.45),0 0 0 4px var(--accA)}
 #waitRange::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.45),0 0 0 4px var(--accA)}
 .ticks{display:flex;justify-content:space-between;font:700 12px var(--round);color:var(--muted);padding:0 4px}
+.resetbtn{width:100%;text-align:left;border-color:rgba(255,77,109,.35);background:rgba(255,77,109,.08)}
+.resetbtn b{color:#ff8197}
+.resetbtn svg{width:22px;height:22px;color:#ff8197;flex:none}
 .done{width:100%;margin-top:14px;padding:16px;border-radius:18px;background:var(--card2);border:1px solid var(--line2);font:800 16px var(--round)}
 
 /* ---------- Leiste ---------- */
@@ -463,6 +470,8 @@ nav button.on svg{transform:scale(1.12) rotate(-6deg)}
   <div class="row col"><div class="rowtop"><div><b>Chooser-Zeit</b><small>So lange müssen alle Finger stillhalten</small></div><span class="val" id="waitVal">2 s</span></div>
     <input type="range" id="waitRange" min="2" max="4" step="0.25" value="2">
     <div class="ticks"><span>2 s</span><span>3 s</span><span>4 s</span></div></div>
+  <div class="lbl">App</div>
+  <button class="row resetbtn" id="resetApp"><div><b>App zurücksetzen</b><small>Glücksrad-Namen leeren, Leiter wieder auf 10,00 €</small></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
   <button class="done" id="sheetDone">Fertig</button>
 </div></div>
 
@@ -970,7 +979,8 @@ function downK(k){
   return 0;
 }
 const short=c=>c<400?String(c):fmt(c);
-const STAKES=[1,2,3,4,5]; // Einsatz = Startstufe: 10, 15, 30, 60, 120
+const STAKES=[1,2,3,4,5,6],STAKES_MORE=[8,9,10,11,12,13,14]; // Einsatz = Startstufe: 10 … 240, über „•••“ 4,00 … 84,00
+const ALLSTK=[...STAKES,...STAKES_MORE];let lmore=false;
 const prevK=k=>k-1===A?A-1:k-1;
 const fmt=c=>(c/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const eur=c=>fmt(c)+' €';
@@ -985,7 +995,7 @@ try{const s=JSON.parse(localStorage.getItem(LKEY));if(s&&s.v===4){
   const b=Math.floor(+s.bal);LD.bal=isFinite(b)&&b>=0?b:START;
   LD.k=clamp(Math.floor(+s.k)||0,0,TOPK);if(LD.k===A)LD.k=0;
   LD.amt=clamp(Math.floor(+s.amt)||0,0,CARD_MAX);LD.b=clamp(Math.floor(+s.b),-1,BONUS.length-1);if(!isFinite(LD.b))LD.b=-1;
-  LD.sk=STAKES.includes(+s.sk)?+s.sk:1;
+  LD.sk=ALLSTK.includes(+s.sk)?+s.sk:1;
 }}catch(e){}
 const lsave=()=>{try{localStorage.setItem(LKEY,JSON.stringify(LD))}catch(e){}};
 let lbusy=false,lnext=null,lhist=[];
@@ -1041,8 +1051,11 @@ function lrender(){
         <button class="lbtn take${li>0?' half':''}" data-a="take"${dis}>Nehmen · +${eur(LD.amt)}</button></div>`;
   }else if(!LD.k){
     if(LD.bal<STAKE)h=`<div class="lost">Verloren</div><div class="lostsub">Die 10,00 € sind weg.</div><button class="cta" id="lRefill"><span>Neu spielen · 10,00 € laden</span></button>`;
-    else{if(VAL[LD.sk]>LD.bal)LD.sk=STAKES.filter(x=>VAL[x]<=LD.bal).pop()||1;
-      h=`<div class="stakes"><span>Einsatz</span>${STAKES.map(x=>`<button class="stk${x===LD.sk?' on':''}" data-sk="${x}"${VAL[x]>LD.bal?' disabled':''}>${VAL[x]}</button>`).join('')}</div>
+    else{if(VAL[LD.sk]>LD.bal)LD.sk=ALLSTK.filter(x=>VAL[x]<=LD.bal).pop()||1;
+      if(STAKES_MORE.includes(LD.sk))lmore=true;
+      const chip=x=>`<button class="stk${x===LD.sk?' on':''}" data-sk="${x}"${VAL[x]>LD.bal?' disabled':''}>${lab(VAL[x])}</button>`;
+      h=`<div class="stklbl">Einsatz</div><div class="stakes">${STAKES.map(chip).join('')}<button class="stk more${lmore?' on2':''}" id="stkMore" aria-label="Mehr Einsätze">•••</button></div>
+      ${lmore?`<div class="stakes more">${STAKES_MORE.map(chip).join('')}</div>`:''}
       <button class="cta" id="lPlay"${dis}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v20M17 2v20M7 7h10M7 12h10M7 17h10"/></svg><span>Start · ${eur(VAL[LD.sk])} setzen</span></button>`}
   }else if(LD.k===TOPK){
     h=`<div class="lgrid two">
@@ -1058,6 +1071,7 @@ function lrender(){
   }
   lctl.innerHTML=h;
   const p=$('#lPlay');if(p)p.onclick=lstart;
+  const sm=$('#stkMore');if(sm)sm.onclick=()=>{lmore=!lmore;if(!lmore&&STAKES_MORE.includes(LD.sk))LD.sk=STAKES.filter(x=>VAL[x]<=LD.bal).pop()||1;blip(560,.05);lrender()};
   lctl.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{LD.sk=+b.dataset.sk;lsave();blip(500+LD.sk*80,.05);lrender()});
   const r=$('#lRefill');if(r)r.onclick=()=>{LD.bal=START;lsave();lmsg('10,00 € geladen – viel Glück!','#4ade80');blip(700,.06);lrender();lstats(true)};
   lctl.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>lact(b.dataset.a));
@@ -1170,7 +1184,14 @@ function emberFx(){
     c:['#ffd23f','#ff9500','#ff3b30'][rnd(3)],t:0,life:90+rnd(80),k:9});
 }
 lrender();
-if(LD.b>=0)openBonus(); // Bonus war offen → weiter
+if(LD.b>=0)openBonus();
+$('#resetApp').onclick=()=>{
+  if(!confirm('App wirklich zurücksetzen?\nAlle Namen im Glücksrad werden gelöscht und die Leiter startet wieder mit 10,00 €.'))return;
+  st={text:'',out:[]};ta.value='';save();WH.hl=null;WH.discKey='';upd();
+  $('#bonus').classList.remove('on');embers=0;wobStop();lbusy=false;lnext=null;lhist=[];lmore=false;
+  LD={v:4,bal:START,k:0,amt:0,b:-1,sk:1};lsave();lmsg('');lrender();
+  closeSheet();tone(520,.15,'triangle',.08);tone(390,.2,'triangle',.06,.1);
+}; // Bonus war offen → weiter
 
 /* ---------- Hauptschleife ---------- */
 function frame(now){
