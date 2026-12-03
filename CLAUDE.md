@@ -9,14 +9,15 @@ Persönliche iPhone-Web-App (PWA) von Lukas. Sprache der App und der Antworten: 
 - Online über GitHub Pages: https://f2w2pnz2km-sys.github.io/zufall-/ (Branch `main`, Ordner `/`)
 
 ## Bereiche (Leiste unten)
-1. **Chooser** – Feld für bis zu 10 Finger; liegen alle 3,5 s unverändert, wird einer zufällig ausgewählt.
-2. **Glücksrad** – pro Zeile ein Feld; nach dem Drehen „Drin lassen“ oder „Rausschmeißen“; „Alle wieder rein“.
+1. **Chooser** – Feld für bis zu 10 Finger; liegen alle 2,5 s unverändert, wird einer zufällig ausgewählt (Scheinwerfer, Konfetti).
+2. **Glücksrad** – pro Zeile ein Feld; nach dem Drehen „Drin lassen“ oder „Rausschmeißen“; Mischen; Rausgeworfene einzeln oder alle zurückholen.
+- Zahnrad oben rechts: Einstellungen (Akzentfarbe, Töne an/aus, Drehdauer kurz/normal/lang).
 
 ## Daten
-- Nur lokal im `localStorage`: `zufall-v1-rad` (`text`, `out`), `zufall-v1-tab`. Datenformat nicht brechen.
+- Nur lokal im `localStorage`: `zufall-v1-rad` (`text`, `out`), `zufall-v1-tab`, `zufall-v1-prefs` (`acc`, `sound`, `spin`). Datenformat nicht brechen.
 
 ## Design
-- Immer **dunkles Design**, kompakt.
+- Immer **dunkles Design**, verspielt und animiert (Nutzer wünscht viel Animation und Glanz).
 
 ## Nach Änderungen
 Im iPhone-15-Pro-Max-Format testen (Playwright), committen und auf `main` pushen. Nutzer danach erinnern: 1–2 Min. warten, App komplett schließen und neu öffnen.
