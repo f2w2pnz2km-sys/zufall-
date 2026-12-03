@@ -291,6 +291,7 @@ h1.swap{animation:swapIn .45s var(--ease)}
 #bonus .cta[hidden]{display:none}
 #bDone,#bTake{background:linear-gradient(135deg,#16a34a,#4ade80)!important}
 #bTake::after{display:none}
+#bTake:disabled{opacity:.4;filter:saturate(.4)}
 
 /* ---------- Einstellungen ---------- */
 #sheet{position:fixed;inset:0;z-index:45;pointer-events:none}
@@ -421,7 +422,7 @@ nav button.on svg{transform:scale(1.12) rotate(-6deg)}
             <li><b>Oben (ab 4,00)</b>: Verlieren heißt nicht 0, sondern genauso weit runter wie es hoch gegangen wäre – z. B. bei 20: hoch auf 32 oder runter auf 8. Von dort drückst du weiter.</li>
             <li><b>Teilen</b>: Der Unterschied zur Stufe darunter kommt sicher aufs Guthaben, du spielst eine Stufe tiefer weiter.</li>
             <li><b>Karte</b>: Dein Gewinn verlässt die Leiter. Rot oder Schwarz? Richtig = doppelt, falsch = 0 (bis 300,00). Gibt es den Betrag auf der Leiter (z. B. 0,30 → 0,60), kannst du dort weiterspielen.</li>
-            <li><b>Ganz oben (140,00)</b>: Nehmen – oder Bonusleiter. Dort sind 100,00 sicher. Pro Druck eine Stufe hoch oder eine runter (z. B. 260 → 300 oder 220), bei 100 runter heißt Ende mit 100,00. Jederzeit nehmen.</li>
+            <li><b>Ganz oben (140,00)</b>: Nehmen – oder Bonusleiter. Du startest dort mit deinen 140,00. Pro Druck eine Stufe hoch oder eine runter: 140 → 180 oder 100, 260 → 300 oder 220. Bei 100 heißt es 140 oder 0. Nach dem ersten Druck jederzeit nehmen.</li>
           </ul>
         </details>
       </div></div>
@@ -452,7 +453,7 @@ nav button.on svg{transform:scale(1.12) rotate(-6deg)}
 
 <div id="bonus">
   <div class="btitle">BONUS</div>
-  <div class="bsub">100,00 sind sicher – jederzeit nehmen oder weiter drücken</div>
+  <div class="bsub">Du startest mit deinen 140,00 – hoch auf 180 oder runter auf 100</div>
   <div id="bLadder"></div>
   <div id="bMsg"></div>
   <button class="cta" id="bPress"><span>Drücken</span></button>
@@ -967,13 +968,14 @@ const A=7; // Stufe „Ausspielung“ (man bleibt dort nie stehen)
 const VAL=[0,10,15,30,60,120,240,480,400,800,1200,2000,3200,5200,8400,14000],TOPK=VAL.length-1;
 const ODDS_AUS=[[8,55],[9,22],[10,11],[11,6],[12,3.5],[13,1.6],[14,.7],[15,.2]]; // nie 0: mindestens 4,00, je höher desto seltener
 const BONUS=[10000,14000,18000,22000,26000,30000];
-// Bonus: pro Druck eine Stufe hoch oder eine runter (40 hoch/40 runter), bei 100 runter = Ende mit 100; jederzeit nehmen
-const P_BONUS=[.60,.55,.52,.50,.45];
+// Bonus: Start bei 140 (schon gewonnen). Pro Druck eine Stufe hoch oder eine runter (140 → 180 oder 100).
+// Bei 100: 140 oder 0. Nach dem ersten Druck jederzeit nehmen.
+const P_BONUS=[.50,.50,.47,.44,.40];
 const SUITS=[['♥',1],['♦',1],['♣',0],['♠',0]],RANKS=['2','3','4','5','6','7','8','9','10','B','D','K','A'];
 function pickW(list){const tot=list.reduce((a,b)=>a+b[1],0);let x=rnd(1e6)/1e6*tot;for(const[k,w]of list){if(x<w)return k;x-=w}return list[list.length-1][0]}
 // Chance hoch: etwas besser als fair (Wert ÷ Wert oben × 1,2, aus 50 % werden 60 %), höchstens 85 % – wird nicht angezeigt
-// Oben (ab 4,00) wird es mit jeder Stufe schwerer: 4→8 60 %, … 84→140 45 %
-const P_TOP={8:.60,9:.57,10:.55,11:.52,12:.50,13:.48,14:.45};
+// Oben (ab 4,00) wird es mit jeder Stufe schwerer: 4→8 55 %, … 84→140 35 %
+const P_TOP={8:.55,9:.52,10:.49,11:.45,12:.42,13:.38,14:.35}; // von 84 kommt man nur noch in ~42 % auf 140
 const pUp=k=>k>A?P_TOP[k]:Math.min(.85,VAL[k]/VAL[k+1]*1.2);
 // Wohin es beim Verlieren geht: unten (bis 240) auf 0 („×2 oder 0“).
 // Oben (ab 4,00) gleicher Abstand nach unten wie nach oben: 20 → 32 oder 8.
@@ -996,13 +998,14 @@ const pct=p=>String(Math.round(p*1000)/10).replace('.',',')+' %';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const ladIdx=c=>{const i=VAL.indexOf(c);return i>0&&i!==A?i:-1};
 
-let LD={v:4,bal:START,k:0,amt:0,b:-1,sk:1,pr:1};
+let LD={v:4,bal:START,k:0,amt:0,b:-1,sk:1,pr:1,bp:1};
 try{const s=JSON.parse(localStorage.getItem(LKEY));if(s&&s.v===4){
   const b=Math.floor(+s.bal);LD.bal=isFinite(b)&&b>=0?b:START;
   LD.k=clamp(Math.floor(+s.k)||0,0,TOPK);if(LD.k===A)LD.k=0;
   LD.amt=clamp(Math.floor(+s.amt)||0,0,CARD_MAX);LD.b=clamp(Math.floor(+s.b),-1,BONUS.length-1);if(!isFinite(LD.b))LD.b=-1;
   LD.sk=ALLSTK.includes(+s.sk)?+s.sk:1;
   LD.pr=s.pr===0?0:1; // 0 = nach dem Start noch nicht gedrückt
+  LD.bp=s.bp===0?0:1; // dasselbe für die Bonusleiter
 }}catch(e){}
 const lsave=()=>{try{localStorage.setItem(LKEY,JSON.stringify(LD))}catch(e){}};
 let lbusy=false,lnext=null,lhist=[];
@@ -1066,7 +1069,7 @@ function lrender(){
       <button class="cta" id="lPlay"${dis}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v20M17 2v20M7 7h10M7 12h10M7 17h10"/></svg><span>Start · ${eur(VAL[LD.sk])} setzen</span></button>`}
   }else if(LD.k===TOPK){
     h=`<div class="lgrid two">
-      <button class="lbtn fire" data-a="bonus"${dis}>🔥 Bonusleiter<small>100,00 sicher · bis 300,00</small></button>
+      <button class="lbtn fire" data-a="bonus"${dis}>🔥 Bonusleiter<small>140 → 180 oder 100 · bis 300,00</small></button>
       <button class="lbtn take" data-a="take"${dis}>Nehmen · +${eur(VAL[TOPK])}</button></div>`;
   }else{
     const k=LD.k,p=prevK(k);
@@ -1154,7 +1157,7 @@ async function lact(a){
     else{await wait(250);lhist=[];lnext=null;lbusy=false;lose();lrender();return}
     lnext=null;lbusy=false;lrender();return;
   }
-  if(a==='bonus'&&k===TOPK){LD.k=0;LD.b=0;lsave();openBonus()}
+  if(a==='bonus'&&k===TOPK){LD.k=0;LD.b=1;LD.bp=0;lsave();openBonus()}
 }
 
 /* ---------- Bonusleiter: 100 sicher, Licht springt zwischen nächster Stufe und 100 ---------- */
@@ -1163,14 +1166,16 @@ function bLight(i){wobStop();document.querySelectorAll('.brung').forEach(r=>{r.c
 function bRender(){
   const done=LD.b<0;
   $('#bPress').hidden=done;$('#bTake').hidden=done;$('#bDone').hidden=!done;
-  if(!done){const dn=LD.b?LD.b-1:0;wobble('#bLadder .brung','i',LD.b,LD.b+1,dn);
-    $('#bPress').querySelector('span').textContent=`DRÜCKEN → ${fmt(BONUS[LD.b+1])} oder ${LD.b?fmt(BONUS[dn]):'Ende'}`;
-    $('#bTake').querySelector('span').textContent=`Nehmen · +${eur(BONUS[LD.b])}`}
+  if(!done){const dn=LD.b?LD.b-1:-1;wobble('#bLadder .brung','i',LD.b,LD.b+1,dn);
+    $('#bPress').querySelector('span').textContent=`DRÜCKEN → ${fmt(BONUS[LD.b+1])} oder ${LD.b?fmt(BONUS[dn]):'0'}`;
+    const t=$('#bTake');t.disabled=!LD.bp;t.querySelector('span').textContent=LD.bp?`Nehmen · +${eur(BONUS[LD.b])}`:'Nehmen – erst drücken'}
 }
 function openBonus(){
   lbusy=true;lrender();light(null);$('#bMsg').textContent='';$('#bonus').classList.add('on');embers=1;whoosh();bRender();
 }
-function bPay(i,kind){ // kind: 'top' | 'end' | 'take'
+function bPay(i,kind){ // kind: 'top' | 'end' (bei 100 verloren → 0) | 'take'
+  if(kind==='end'){LD.b=-1;lsave();bLight(-1);boxFx('lose');tone(240,.35,'sawtooth',.05,0,80);if(navigator.vibrate)navigator.vibrate([60,40,60]);
+    $('#bMsg').textContent='Leider 0 – Bonus vorbei';bRender();return}
   const v=BONUS[i];LD.bal+=v;LD.b=-1;lsave();bLight(i);
   const r=document.querySelector(`.brung[data-i="${i}"]`).getBoundingClientRect();
   sparks(r.left+r.width/2,r.top+r.height/2,kind==='end'?'#ff9500':'#ffd23f',kind==='top'?70:35);
@@ -1178,12 +1183,12 @@ function bPay(i,kind){ // kind: 'top' | 'end' | 'take'
     for(let j=0;j<4;j++)setTimeout(()=>confetti(innerWidth*(.15+.23*j),innerHeight*.35,['#ffd23f','#ff9500','#ff3b30','#fff6c2'],80,TAU,15),j*220)}
   else if(kind==='take')[784,988,1175].forEach((f,j)=>tone(f,.15,'triangle',.09,j*.07));
   else tone(300,.3,'sawtooth',.04,0,150);
-  $('#bMsg').textContent=(kind==='top'?'300,00 geschafft! ':kind==='end'?'Ende bei 100,00 – ':'')+'+'+eur(v);bRender();
+  $('#bMsg').textContent=(kind==='top'?'300,00 geschafft! ':'')+'+'+eur(v);bRender();
 }
 let bLock=false;
 $('#bPress').onclick=async()=>{
   if(LD.b<0||bLock)return;
-  const up=rf()<P_BONUS[LD.b];
+  const up=rf()<P_BONUS[LD.b];LD.bp=1;
   if(!up&&LD.b===0){bPay(0,'end');return}
   LD.b+=up?1:-1;lsave();bLight(LD.b);
   const r=document.querySelector(`.brung[data-i="${LD.b}"]`).getBoundingClientRect();
@@ -1193,8 +1198,8 @@ $('#bPress').onclick=async()=>{
   $('#bMsg').textContent=up?fmt(BONUS[LD.b]):'Runter auf '+fmt(BONUS[LD.b]);
   bLock=true;await wait(420);bLock=false;bRender();
 };
-$('#bTake').onclick=()=>{if(LD.b<0||bLock)return;bPay(LD.b,'take')};
-$('#bDone').onclick=()=>{$('#bonus').classList.remove('on');embers=0;lbusy=false;lmsg('Bonus ausgezahlt!','#ffd23f');lrender();lstats(true)};
+$('#bTake').onclick=()=>{if(LD.b<0||bLock||!LD.bp)return;bPay(LD.b,'take')};
+$('#bDone').onclick=()=>{$('#bonus').classList.remove('on');embers=0;lbusy=false;lmsg($('#bMsg').textContent.startsWith('Leider')?'Bonus verloren':'Bonus ausgezahlt!',$('#bMsg').textContent.startsWith('Leider')?'#ff6b81':'#ffd23f');lrender();lstats(true)};
 function emberFx(){
   if(!embers)return;
   for(let i=0;i<2;i++)parts.push({x:rf()*innerWidth,y:innerHeight+5,vx:(rf()-.5)*1.4,vy:-(2+rf()*3.5),g:-.015,dr:.995,r:0,vr:0,w:1.5+rf()*2.5,h:0,
@@ -1206,7 +1211,7 @@ $('#resetApp').onclick=()=>{
   if(!confirm('App wirklich zurücksetzen?\nAlle Namen im Glücksrad werden gelöscht und die Leiter startet wieder mit 10,00 €.'))return;
   st={text:'',out:[]};ta.value='';save();WH.hl=null;WH.discKey='';upd();
   $('#bonus').classList.remove('on');embers=0;wobStop();lbusy=false;lnext=null;lhist=[];lmore=false;
-  LD={v:4,bal:START,k:0,amt:0,b:-1,sk:1,pr:1};lsave();lmsg('');lrender();
+  LD={v:4,bal:START,k:0,amt:0,b:-1,sk:1,pr:1,bp:1};lsave();lmsg('');lrender();
   closeSheet();tone(520,.15,'triangle',.08);tone(390,.2,'triangle',.06,.1);
 }; // Bonus war offen → weiter
 
