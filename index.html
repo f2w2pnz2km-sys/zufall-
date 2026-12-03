@@ -274,7 +274,7 @@ nav button.on svg{transform:scale(1.12) rotate(-6deg)}
           <div class="sec-h"><h2>Felder</h2><div class="minibtns"><span class="badge" id="cnt">0</span>
             <button class="mini" id="shuffleBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>Mischen</button></div></div>
           <div class="editor" id="editor"><div id="gutter"></div>
-            <textarea id="names" rows="3" placeholder="Lukas&#10;Tim&#10;Jürgen" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="sentences"></textarea></div>
+            <textarea id="names" rows="3" placeholder="Benjamin&#10;Netanyahu" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="sentences"></textarea></div>
           <div class="note">Pro Zeile ein Feld auf dem Glücksrad.</div>
         </div>
 
@@ -598,9 +598,16 @@ function drawChooser(now){
    ================================================================= */
 const KEY='zufall-v1-rad';
 const wc=$('#wheel'),wx=wc.getContext('2d'),ta=$('#names'),ptr=$('#pointer'),hub=$('#hub');
-let st={text:'Lukas\nTim\nJürgen',out:[]};
+const DEMO='Benjamin\nNetanyahu';
+let st={text:DEMO,out:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s.text==='string')st={text:s.text,out:Array.isArray(s.out)?s.out.filter(x=>typeof x==='string'):[]}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+// einmalig: alte Beispielnamen (Lukas/Tim/Jürgen) gegen die neuen tauschen – eigene Namen bleiben
+try{if(!localStorage.getItem('zufall-v1-bsp2')){
+  const old=['Lukas','Tim','Jürgen'],all=st.text.split('\n').map(x=>x.trim()).filter(Boolean).concat(st.out);
+  if(all.length&&all.every(x=>old.includes(x))){st={text:DEMO,out:[]};save()}
+  localStorage.setItem('zufall-v1-bsp2','1');
+}}catch(e){}
 function items(){return st.text.split('\n').map(s=>s.trim()).filter(Boolean)}
 function colorOf(i,n){let c=PAL[i%PAL.length];if(n>1&&i===n-1&&i%PAL.length===0)c=PAL[5];return c}
 
@@ -632,9 +639,11 @@ function buildDisc(list,wts,R){
     // Name
     if(span>.12){
       g.save();g.rotate(a0+span/2);
-      const fs=clamp(Math.min(R*.13,span*R*.36),11,R*.13);
-      g.font=`800 ${fs}px ${FONT}`;g.textAlign='right';g.textBaseline='middle';
-      let t=list[i];const maxW=R*.6;
+      // Schrift erst verkleinern, damit der Name ganz drauf passt – nur im Notfall abschneiden
+      let fs=clamp(Math.min(R*.13,span*R*.36),11,R*.13);const maxW=R*.56;let t=list[i];
+      g.textAlign='right';g.textBaseline='middle';g.font=`800 ${fs}px ${FONT}`;
+      const w0=g.measureText(t).width;if(w0>maxW)fs=Math.max(11,fs*maxW/w0*.94);
+      g.font=`800 ${fs}px ${FONT}`;
       if(g.measureText(t).width>maxW){while(t.length>1&&g.measureText(t+'…').width>maxW)t=t.slice(0,-1);t+='…'}
       g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=6;g.shadowOffsetY=1.5;g.fillStyle='#fff';g.fillText(t,R*.86,1);
       g.restore();
