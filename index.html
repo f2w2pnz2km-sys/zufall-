@@ -178,14 +178,14 @@ h1.swap{animation:swapIn .45s var(--ease)}
 /* ---------- Leiter ---------- */
 #ladScroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 14px calc(var(--navh) + 18px);overscroll-behavior:contain}
 .ladwrap{max-width:420px;margin:0 auto}
-.ladbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+.ladbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
 .ladbar small{display:block;font:800 10.5px var(--round);letter-spacing:1.3px;text-transform:uppercase;color:var(--muted)}
 .ladbar b{display:block;font:900 19px/1.2 var(--round);font-variant-numeric:tabular-nums}
 .ladbar .r{text-align:right}
 .ladbar b.gold{color:#ffd23f}
 .bump{animation:bump .5s var(--spring)}
 @keyframes bump{40%{transform:scale(1.18);color:#ffd166}}
-#ladBox{position:relative;padding:12px 8px;border-radius:26px;overflow:hidden;
+#ladBox{position:relative;padding:9px 8px;border-radius:26px;overflow:hidden;
   background:radial-gradient(120% 60% at 50% 0%,rgba(255,190,40,.13),transparent 60%),radial-gradient(90% 60% at 50% 100%,var(--accB),transparent 70%),linear-gradient(180deg,#10142a,#080a14);
   box-shadow:0 20px 50px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,210,90,.2)}
 #ladBox::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1.4px) 0 0/18px 18px}
@@ -193,9 +193,9 @@ h1.swap{animation:swapIn .45s var(--ease)}
 @keyframes boxWin{30%{box-shadow:0 20px 50px rgba(0,0,0,.5),inset 0 0 0 2px #ffd23f,0 0 50px rgba(255,190,40,.5)}}
 #ladBox.lose{animation:boxLose .6s ease-out}
 @keyframes boxLose{30%{box-shadow:0 20px 50px rgba(0,0,0,.5),inset 0 0 0 2px #ff4d6d,0 0 40px rgba(255,77,109,.35)}}
-#ladder{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px}
-.rung{position:relative;height:clamp(27px,3.45vh,34px);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;
-  font:900 17px var(--round);letter-spacing:.3px;font-variant-numeric:tabular-nums;color:#ffd77a;text-shadow:0 1px 0 rgba(0,0,0,.6);
+#ladder{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px}
+.rung{position:relative;height:clamp(21px,calc((100dvh - 470px - var(--st) - var(--sb)) / 16 - 3px),34px);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  font:900 clamp(13px,2vh,17px) var(--round);letter-spacing:.3px;font-variant-numeric:tabular-nums;color:#ffd77a;text-shadow:0 1px 0 rgba(0,0,0,.6);
   background:linear-gradient(180deg,#2a1c0b,#120c05);border:2px solid #8a5a12;
   box-shadow:inset 0 1px 0 rgba(255,220,140,.15),0 2px 6px rgba(0,0,0,.5);transition:background .08s,color .08s,box-shadow .08s,transform .15s}
 .rung.top{font-size:19px;border-color:#d39420;color:#ffe9a8}
@@ -209,12 +209,12 @@ h1.swap{animation:swapIn .45s var(--ease)}
 @keyframes rshine{from{background-position:150% 0}to{background-position:-50% 0}}
 .rung.cur{animation:curPulse 1s ease-in-out infinite}
 @keyframes curPulse{50%{box-shadow:0 0 30px rgba(255,210,60,1),0 0 64px rgba(255,170,0,.55),inset 0 1px 0 #fff}}
-#ladMsg{min-height:22px;text-align:center;font:800 15px var(--round);margin:10px 0 2px;color:var(--acc2)}
+#ladMsg{min-height:20px;text-align:center;font:800 15px var(--round);margin:7px 0 0;color:var(--acc2)}
 #ladMsg.pop{animation:namePop .5s var(--spring)}
 #ladCtl{margin-top:8px}
 .lgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .lgrid.two{grid-template-columns:1fr 1fr}
-.lbtn{position:relative;padding:13px 6px;border-radius:17px;font:800 15.5px var(--round);background:var(--card2);border:1px solid var(--line2);
+.lbtn{position:relative;padding:10px 6px;border-radius:17px;font:800 15.5px var(--round);background:var(--card2);border:1px solid var(--line2);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:transform .2s var(--spring),opacity .25s;overflow:hidden}
 .lbtn small{display:block;font:700 11.5px var(--round);color:var(--muted);margin-top:3px}
 .lbtn:active{transform:scale(.94)}
@@ -251,6 +251,18 @@ h1.swap{animation:swapIn .45s var(--ease)}
 .rules table{width:100%;border-collapse:collapse;font:700 13px var(--round);margin:4px 0 8px}
 .rules td{padding:4px 0;border-bottom:1px solid var(--line)}
 .rules td:last-child{text-align:right;color:var(--acc2)}
+.rung small,.brung small{font-size:.58em;vertical-align:.62em;margin-left:1px;text-decoration:underline;text-underline-offset:2px}
+.rung.start{border-color:#2dd4bf;color:#99f6e4}
+.rung.here{border-color:#fff6cc;color:#fff;box-shadow:0 0 0 2px rgba(255,246,204,.45),0 0 18px rgba(255,210,60,.45)}
+.brung.here{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.4),0 0 24px rgba(255,120,0,.6)}
+.lbtn.press{grid-column:1/-1;padding:13px 8px;font-size:21px;letter-spacing:1.5px}
+.lbtn.takes{background:linear-gradient(135deg,#16a34a,#4ade80);border-color:transparent}
+.lbtn.takes small{color:rgba(255,255,255,.88)}
+.lbtn.ladder{background:linear-gradient(135deg,#f59e0b,#ffd23f);border-color:transparent;color:#2b1600}
+.lbtn.ladder small{color:rgba(43,22,0,.75)}
+.lbtn.take.half{grid-column:auto}
+.lost{text-align:center;font:900 38px var(--round);color:#ff4d6d;text-shadow:0 0 24px rgba(255,77,109,.5);animation:namePop .6s var(--spring)}
+.lostsub{text-align:center;color:var(--muted);font-size:14px;margin:2px 0 14px}
 /* Bonusleiter */
 #bonus{position:fixed;inset:0;z-index:42;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;
   background:radial-gradient(90% 60% at 50% 55%,rgba(255,70,0,.28),transparent 70%),rgba(4,5,10,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
@@ -389,12 +401,12 @@ nav button.on svg{transform:scale(1.12) rotate(-6deg)}
         <div id="ladMsg"></div>
         <div id="ladCtl"></div>
         <details class="rules"><summary>So läuft die Leiter ›</summary>
-          <p>Spielgeld, kein echtes Geld (Start mit 100,00). Jeder Druck entscheidet sofort: eine Stufe hoch – oder 0. Die Chance ist immer fair (Wert jetzt ÷ Wert oben).</p>
+          <p>Spielgeld, kein echtes Geld: du hast 10,00 €. Ein Start kostet 0,10 € – du stehst bei 10. Das Licht springt ständig zwischen der nächsten Stufe und 0. Drückst du, geht es sofort hoch oder auf 0. Sind die 10,00 € weg: „Neu spielen“.</p>
           <h4>Chance pro Druck</h4><table id="oddsStart"></table>
           <ul>
             <li><b>Ausspielung</b>: Von 2,40 geht es per Risiko auf „Ausspielung“. Dort läuft das Licht kurz über die oberen Stufen und bleibt stehen – oder auf 0.</li>
             <li><b>Teilen</b>: Der Unterschied zur Stufe darunter kommt sicher aufs Guthaben, du spielst eine Stufe tiefer weiter.</li>
-            <li><b>Karte</b>: Dein Gewinn verlässt die Leiter. Rot oder Schwarz? Richtig = doppelt, falsch = 0 (bis 300,00).</li>
+            <li><b>Karte</b>: Dein Gewinn verlässt die Leiter. Rot oder Schwarz? Richtig = doppelt, falsch = 0 (bis 300,00). Gibt es den Betrag auf der Leiter (z. B. 0,30 → 0,60), kannst du dort weiterspielen.</li>
             <li><b>Ganz oben (140,00)</b>: Nehmen – oder Bonusleiter. Dort sind 100,00 sicher, pro Druck geht es eine Stufe hoch. Du endest bei 100,00 oder bei 300,00.</li>
           </ul>
           <h4>Ausspielung landet auf …</h4><table id="oddsAus"></table>
@@ -931,27 +943,30 @@ $('#spinBtn').onclick=spin;hub.onclick=spin;wc.addEventListener('click',spin);
 
 /* =================================================================
    LEITER (Spielgeld, Beträge in Cent)
-   Hauptleiter 0 … 140 € mit Ausspielung, oben Bonusleiter 100–300 €.
-   Jeder Druck entscheidet sofort: eine Stufe hoch oder 0.
+   Start bei 10, das Licht springt ständig zwischen nächster Stufe und 0.
+   Drücken entscheidet sofort: hoch oder 0.
    ================================================================= */
-const LKEY='zufall-v1-leiter',STAKE=10,START=10000,CARD_MAX=30000;
-const A=6; // Stufe „Ausspielung“ (man bleibt dort nie stehen)
+const LKEY='zufall-v1-leiter',STAKE=10,START=1000,CARD_MAX=30000;
+const A=7; // Stufe „Ausspielung“ (man bleibt dort nie stehen)
 // VAL[A]=480 ist der Durchschnitt der Ausspielung → 2,40 → Ausspielung = 50 %
-const VAL=[0,15,30,60,120,240,480,400,800,1200,2000,3200,5200,8400,14000],TOPK=VAL.length-1;
-const P_START=.64; // 10 ct → 0,15 € (Ø 9,6 ct)
-const ODDS_AUS=[[0,32],[7,45],[8,13],[9,5.5],[10,2.6],[11,1.3],[12,.45],[13,.12],[14,.03]]; // Ø 4,81 €
-const BONUS=[10000,14000,18000,22000,26000,30000],P_BONUS=Math.pow(.2,1/5); // 100 € sicher, 300 € mit 20 %
+const VAL=[0,10,15,30,60,120,240,480,400,800,1200,2000,3200,5200,8400,14000],TOPK=VAL.length-1;
+const ODDS_AUS=[[0,32],[8,45],[9,13],[10,5.5],[11,2.6],[12,1.3],[13,.45],[14,.12],[15,.03]]; // Ø 4,81 €
+const BONUS=[10000,14000,18000,22000,26000,30000],P_BONUS=Math.pow(.2,1/5); // 100 sicher, 300 mit 20 %
 const SUITS=[['♥',1],['♦',1],['♣',0],['♠',0]],RANKS=['2','3','4','5','6','7','8','9','10','B','D','K','A'];
 function pickW(list){const tot=list.reduce((a,b)=>a+b[1],0);let x=rnd(1e6)/1e6*tot;for(const[k,w]of list){if(x<w)return k;x-=w}return list[list.length-1][0]}
-const pUp=k=>VAL[k]/VAL[k+1];
+// Chance hoch: fair (Wert ÷ Wert oben), nur der erste Schritt 10 → 15 hat 4 % Vorteil für die Bank
+const pUp=k=>k===1?.64:VAL[k]/VAL[k+1];
 const prevK=k=>k-1===A?A-1:k-1;
 const fmt=c=>(c/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const eur=c=>fmt(c)+' €';
+// Anzeige wie auf der Vorlage: kleine Beträge als Cent-Zahl, große als Euro mit kleinen „00“
+const lab=c=>c<400?String(c):`${Math.floor(c/100)}<small>${String(c%100).padStart(2,'0')}</small>`;
 const pct=p=>String(Math.round(p*1000)/10).replace('.',',')+' %';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const ladIdx=c=>{const i=VAL.indexOf(c);return i>0&&i!==A?i:-1};
 
-let LD={v:3,bal:START,k:0,amt:0,b:-1};
-try{const s=JSON.parse(localStorage.getItem(LKEY));if(s&&s.v===3){
+let LD={v:4,bal:START,k:0,amt:0,b:-1};
+try{const s=JSON.parse(localStorage.getItem(LKEY));if(s&&s.v===4){
   const b=Math.floor(+s.bal);LD.bal=isFinite(b)&&b>=0?b:START;
   LD.k=clamp(Math.floor(+s.k)||0,0,TOPK);if(LD.k===A)LD.k=0;
   LD.amt=clamp(Math.floor(+s.amt)||0,0,CARD_MAX);LD.b=clamp(Math.floor(+s.b),-1,BONUS.length-1);if(!isFinite(LD.b))LD.b=-1;
@@ -961,18 +976,30 @@ let lbusy=false,lnext=null,lhist=[];
 const lad=$('#ladder'),lctl=$('#ladCtl'),lbox=$('#ladBox');
 
 (function(){
-  let h='';for(let k=TOPK;k>=0;k--){const w=k?48+k/TOPK*52:40;
-    h+=`<div class="rung${k===A?' aus':''}${k===0?' zero':''}${k===TOPK?' top':''}" data-k="${k}" style="width:${w.toFixed(1)}%"><span>${k===A?'AUSSPIELUNG':fmt(VAL[k])}</span></div>`}
+  let h='';for(let k=TOPK;k>=0;k--){const w=k?44+k/TOPK*56:38;
+    h+=`<div class="rung${k===A?' aus':''}${k===0?' zero':''}${k===TOPK?' top':''}${k===1?' start':''}" data-k="${k}" style="width:${w.toFixed(1)}%"><span>${k===A?'AUSSPIELUNG':lab(VAL[k])}</span></div>`}
   lad.innerHTML=h;
-  let b='';for(let i=BONUS.length-1;i>=0;i--)b+=`<div class="brung" data-i="${i}" style="width:${(72+i/(BONUS.length-1)*28).toFixed(1)}%">${fmt(BONUS[i])}</div>`;
+  let b='';for(let i=BONUS.length-1;i>=0;i--)b+=`<div class="brung" data-i="${i}" style="width:${(72+i/(BONUS.length-1)*28).toFixed(1)}%">${lab(BONUS[i])}</div>`;
   $('#bLadder').innerHTML=b;
-  $('#oddsStart').innerHTML=`<tr><td>Start 0,10 € → 0,15 €</td><td>${pct(P_START)}</td></tr>`+
-    VAL.slice(1,TOPK).map((v,i)=>i+1===A?'':`<tr><td>${fmt(v)} → ${i+2===A?'Ausspielung':fmt(VAL[i+2])}</td><td>${pct(pUp(i+1))}</td></tr>`).join('');
+  let t='';for(let k=1;k<TOPK;k++){if(k===A)continue;t+=`<tr><td>${fmt(VAL[k])} → ${k+1===A?'Ausspielung':fmt(VAL[k+1])}</td><td>${pct(pUp(k))}</td></tr>`}
+  $('#oddsStart').innerHTML=t;
   $('#oddsAus').innerHTML=ODDS_AUS.map(([k,p])=>`<tr><td>${k?fmt(VAL[k]):'0 (nichts)'}</td><td>${String(p).replace('.',',')} %</td></tr>`).join('');
   $('#oddsBonus').innerHTML=`<tr><td>pro Stufe hoch</td><td>${pct(P_BONUS)}</td></tr><tr><td>bis 300,00 durchkommen</td><td>20 %</td></tr>`;
 })();
 const rung=k=>lad.querySelector(`.rung[data-k="${k}"]`);
-function light(k,cur){lad.querySelectorAll('.rung').forEach(r=>{const on=+r.dataset.k===k;r.classList.toggle('lit',on);r.classList.toggle('cur',on&&!!cur)})}
+function light(k,cur){wobStop();lad.querySelectorAll('.rung').forEach(r=>{const on=+r.dataset.k===k;r.classList.toggle('lit',on);r.classList.toggle('cur',on&&!!cur);r.classList.remove('here')})}
+
+/* ---------- Hin-und-her: Licht springt zwischen „oben“ und „unten“ ---------- */
+let wob=null;
+function wobStop(){if(wob){clearInterval(wob);wob=null}}
+function wobble(sel,keyAttr,here,up,down){
+  wobStop();let ph=0;
+  const step=()=>{ph^=1;document.querySelectorAll(sel).forEach(r=>{const k=+r.dataset[keyAttr];r.classList.toggle('lit',ph?k===up:k===down);r.classList.toggle('here',k===here&&k!==(ph?up:down));r.classList.remove('cur')});
+    if(prefs.sound)tone(ph?1250:620,.025,'square',.012)};
+  step();wob=setInterval(step,240);
+}
+function ladWobble(){if(LD.k&&LD.k<TOPK&&!LD.amt)wobble('#ladder .rung','k',LD.k,LD.k+1,0)}
+
 function lmsg(t,c){const m=$('#ladMsg');m.textContent=t||'';m.style.color=c||'';m.classList.remove('pop');void m.offsetWidth;if(t)m.classList.add('pop')}
 function bumpEl(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
 function lstats(bump){
@@ -987,20 +1014,21 @@ const cardHTML=(c,down)=>`<div class="pcard${down?' down':''}"><div class="in"><
 
 function lrender(){
   lstats();
-  if(!lbusy)light(LD.amt?null:(LD.k||null),true);
+  if(!lbusy){if(LD.k&&LD.k<TOPK&&!LD.amt)ladWobble();else light(LD.amt?null:(LD.k||null),true)}
   let h='';const dis=lbusy?' disabled':'';
   if(LD.amt){
-    const can=LD.amt*2<=CARD_MAX;
+    const can=LD.amt*2<=CARD_MAX,li=ladIdx(LD.amt);
     h=`<div class="cardbox"><div class="cardamt"><small>Im Kartenrisiko</small>${eur(LD.amt)}</div>
       <div class="cardrow">${cardHTML(lnext,!lnext)}</div>
       <div class="hist">${lhist.map(c=>`<i class="${SUITS[c.s][1]?'r':''}">${SUITS[c.s][0]}</i>`).join('')}</div></div>
       <div class="lgrid two">
         <button class="lbtn red" data-a="red"${dis||(can?'':' disabled')}>♥ Rot<small>→ ${eur(LD.amt*2)}</small></button>
         <button class="lbtn black" data-a="black"${dis||(can?'':' disabled')}>♠ Schwarz<small>→ ${eur(LD.amt*2)}</small></button>
-        <button class="lbtn take" data-a="take"${dis}>Nehmen · +${eur(LD.amt)}</button></div>`;
+        ${li>0?`<button class="lbtn ladder" data-a="toladder"${dis}>⇧ Zur Leiter<small>weiter ab ${fmt(LD.amt)}</small></button>`:''}
+        <button class="lbtn take${li>0?' half':''}" data-a="take"${dis}>Nehmen · +${eur(LD.amt)}</button></div>`;
   }else if(!LD.k){
-    if(LD.bal<STAKE)h=`<button class="cta" id="lRefill"><span>Guthaben auffüllen (${eur(START)})</span></button>`;
-    else h=`<button class="cta" id="lPlay"${dis}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v20M17 2v20M7 7h10M7 12h10M7 17h10"/></svg><span>Start · 0,10 € → 0,15</span></button>`;
+    if(LD.bal<STAKE)h=`<div class="lost">Verloren</div><div class="lostsub">Die 10,00 € sind weg.</div><button class="cta" id="lRefill"><span>Neu spielen · 10,00 € laden</span></button>`;
+    else h=`<button class="cta" id="lPlay"${dis}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v20M17 2v20M7 7h10M7 12h10M7 17h10"/></svg><span>Start · 0,10 € setzen</span></button>`;
   }else if(LD.k===TOPK){
     h=`<div class="lgrid two">
       <button class="lbtn fire" data-a="bonus"${dis}>🔥 Bonusleiter<small>100,00 sicher · bis 300,00</small></button>
@@ -1008,14 +1036,14 @@ function lrender(){
   }else{
     const k=LD.k,p=prevK(k);
     h=`<div class="lgrid">
-      <button class="lbtn hot" data-a="risk"${dis}>Risiko<small>${k+1===A?'Ausspielung':fmt(VAL[k+1])} · ${pct(pUp(k))}</small></button>
-      <button class="lbtn" data-a="split"${dis||(k<2?' disabled':'')}>Teilen<small>${k<2?'ab 0,30':'+'+fmt(VAL[k]-VAL[p])+' sicher'}</small></button>
+      <button class="lbtn hot press" data-a="risk"${dis}>DRÜCKEN<small>${k+1===A?'Ausspielung':fmt(VAL[k+1])} oder 0 · ${pct(pUp(k))}</small></button>
+      <button class="lbtn" data-a="split"${dis||(k<2?' disabled':'')}>Teilen<small>${k<2?'ab 0,15':'+'+fmt(VAL[k]-VAL[p])+' sicher'}</small></button>
       <button class="lbtn" data-a="card"${dis}>Karte<small>Rot / Schwarz</small></button>
-      <button class="lbtn take" data-a="take"${dis}>Nehmen · +${eur(VAL[k])}</button></div>`;
+      <button class="lbtn takes" data-a="take"${dis}>Nehmen<small>+${fmt(VAL[k])}</small></button></div>`;
   }
   lctl.innerHTML=h;
   const p=$('#lPlay');if(p)p.onclick=lstart;
-  const r=$('#lRefill');if(r)r.onclick=()=>{LD.bal=START;lsave();lmsg('Guthaben wieder bei '+eur(START));blip(700,.06);lrender();lstats(true)};
+  const r=$('#lRefill');if(r)r.onclick=()=>{LD.bal=START;lsave();lmsg('10,00 € geladen – viel Glück!','#4ade80');blip(700,.06);lrender();lstats(true)};
   lctl.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>lact(b.dataset.a));
 }
 
@@ -1028,19 +1056,19 @@ async function runLight(order,target,minLen,show,snd,slow){
 }
 function upFx(k){
   rungFx(k,'#ffd23f',22+k*4);boxFx('win');
-  if(k>=9){fanfare();confetti(innerWidth/2,innerHeight*.4,['#ffd23f','#ff9500','#fff6c2',...PAL],40+k*10,TAU,13)}
+  if(k>=10){fanfare();confetti(innerWidth/2,innerHeight*.4,['#ffd23f','#ff9500','#fff6c2',...PAL],40+k*10,TAU,13)}
   else{tone(700+k*60,.12,'triangle',.1);tone(1050+k*90,.16,'triangle',.06,.06)}
   if(navigator.vibrate)navigator.vibrate(20);
 }
 function lose(){
   LD.k=0;LD.amt=0;lsave();light(0);boxFx('lose');tone(240,.3,'sawtooth',.05,0,80);if(navigator.vibrate)navigator.vibrate(60);
-  lmsg('Leider 0','#ff6b81');
+  lmsg(LD.bal<STAKE?'':'Leider 0','#ff6b81');
 }
+// kurz zeigen, wo es gelandet ist, dann wieder hin und her
+async function settle(){lbusy=true;lrender();await wait(420);lbusy=false;lrender()}
 function lstart(){
   if(lbusy||LD.k||LD.amt||LD.bal<STAKE||LD.b>=0)return;
-  LD.bal-=STAKE;
-  if(rf()<P_START){LD.k=1;lsave();upFx(1);lmsg('0,15 – weiter drücken?','#ffd23f')}else lose();
-  lrender();
+  LD.bal-=STAKE;LD.k=1;lsave();blip(520,.06);lmsg('Bei 10 – drücken!','#ffd23f');lrender();
 }
 async function lact(a){
   if(lbusy)return;
@@ -1052,23 +1080,25 @@ async function lact(a){
     [784,988,1175].forEach((f,i)=>tone(f,.15,'triangle',.09,i*.07));if(v>=2000)fanfare();
     lrender();lstats(true);return;
   }
-  if(a==='split'){if(k<2)return;const p=prevK(k),s=VAL[k]-VAL[p];LD.bal+=s;LD.k=p;lsave();rungFx(p,'#93c5fd',24);
-    lmsg('+'+eur(s)+' gesichert, weiter mit '+fmt(VAL[p]),'#93c5fd');blip(740,.08);lrender();lstats(true);return}
-  if(a==='card'){LD.amt=VAL[k];LD.k=0;lnext=null;lhist=[];lsave();lmsg('Rot oder Schwarz?');blip(600,.05);lrender();return}
+  if(a==='split'){if(k<2)return;const p=prevK(k),s=VAL[k]-VAL[p];LD.bal+=s;LD.k=p;lsave();
+    lmsg('+'+eur(s)+' gesichert, weiter mit '+fmt(VAL[p]),'#93c5fd');blip(740,.08);light(p,true);rungFx(p,'#93c5fd',24);lstats(true);settle();return}
+  if(a==='card'){wobStop();LD.amt=VAL[k];LD.k=0;lnext=null;lhist=[];lsave();lmsg('Rot oder Schwarz?');blip(600,.05);lrender();return}
+  if(a==='toladder'){const i=ladIdx(LD.amt);if(i<0)return;LD.k=i;LD.amt=0;lnext=null;lhist=[];lsave();
+    lmsg('Zurück auf der Leiter bei '+fmt(VAL[i]),'#ffd23f');light(i,true);rungFx(i,'#ffd23f',30);blip(760,.08);settle();return}
   if(a==='risk'){
-    const up=k+1;
+    wobStop();const up=k+1;
     if(rf()>=pUp(k)){lose();lrender();return}
     if(up===A){ // Ausspielung über die oberen Stufen
       lbusy=true;light(A);lmsg('AUSSPIELUNG!','#e9d5ff');rungFx(A,'#ec4899',40);fanfare();lrender();await wait(600);
       const res=pickW(ODDS_AUS);
-      await runLight([0,7,8,9,10,11,12,13,14],res,22,light,x=>tone(400+(x?x-6:0)*90,.04,'square',.025),260);
+      await runLight([0,8,9,10,11,12,13,14,15],res,22,light,x=>tone(400+(x?x-7:0)*90,.04,'square',.025),260);
       lbusy=false;
-      if(res){LD.k=res;lsave();upFx(res);lmsg('Ausspielung: '+eur(VAL[res])+'!','#ffd23f')}else{lose();lmsg('Ausspielung: leider 0','#ff6b81')}
-      lrender();return;
+      if(res){LD.k=res;lsave();light(res,true);upFx(res);lmsg('Ausspielung: '+eur(VAL[res])+'!','#ffd23f');settle()}else{lose();lmsg('Ausspielung: leider 0','#ff6b81');lrender()}
+      return;
     }
-    LD.k=up;lsave();upFx(up);
+    LD.k=up;lsave();light(up,true);upFx(up);
     lmsg(up===TOPK?'GANZ OBEN! Nehmen oder Bonusleiter?':fmt(VAL[up]),up===TOPK?'#ffd23f':'#4ade80');
-    lrender();return;
+    settle();return;
   }
   if(a==='red'||a==='black'){
     if(LD.amt*2>CARD_MAX)return;
@@ -1077,23 +1107,24 @@ async function lact(a){
     await wait(40);nc.classList.remove('down');await wait(450);
     const win=(SUITS[lnext.s][1]===1)===(a==='red');lhist=[lnext,...lhist].slice(0,8);
     if(win){LD.amt*=2;lsave();const r=nc.getBoundingClientRect();sparks(r.left+r.width/2,r.top+r.height/2,'#ffd23f',30);
-      tone(660,.12,'triangle',.1);tone(990,.2,'triangle',.1,.1);lmsg('Richtig! Jetzt '+eur(LD.amt),'#4ade80');await wait(500)}
+      tone(660,.12,'triangle',.1);tone(990,.2,'triangle',.1,.1);
+      lmsg('Richtig! Jetzt '+eur(LD.amt)+(ladIdx(LD.amt)>0?' – gibt es auf der Leiter':''),'#4ade80');await wait(500)}
     else{await wait(250);lhist=[];lnext=null;lbusy=false;lose();lrender();return}
     lnext=null;lbusy=false;lrender();return;
   }
   if(a==='bonus'&&k===TOPK){LD.k=0;LD.b=0;lsave();openBonus()}
 }
 
-/* ---------- Bonusleiter: 100 € sicher, pro Druck eine Stufe hoch – oder Ende bei 100 € ---------- */
+/* ---------- Bonusleiter: 100 sicher, Licht springt zwischen nächster Stufe und 100 ---------- */
 let embers=0;
-function bLight(i){document.querySelectorAll('.brung').forEach(r=>r.classList.toggle('lit',+r.dataset.i===i))}
+function bLight(i){wobStop();document.querySelectorAll('.brung').forEach(r=>{r.classList.toggle('lit',+r.dataset.i===i);r.classList.remove('here')})}
 function bRender(){
   const done=LD.b<0;
   $('#bPress').hidden=done;$('#bDone').hidden=!done;
-  if(!done){bLight(LD.b);$('#bPress').querySelector('span').textContent=`Drücken → ${fmt(BONUS[LD.b+1])} · ${pct(P_BONUS)}`}
+  if(!done){wobble('#bLadder .brung','i',LD.b,LD.b+1,0);$('#bPress').querySelector('span').textContent=`DRÜCKEN → ${fmt(BONUS[LD.b+1])} oder 100,00`}
 }
 function openBonus(){
-  lbusy=true;lrender();$('#bMsg').textContent='';$('#bonus').classList.add('on');embers=1;whoosh();bRender();
+  lbusy=true;lrender();light(null);$('#bMsg').textContent='';$('#bonus').classList.add('on');embers=1;whoosh();bRender();
 }
 function bPay(i,big){
   const v=BONUS[i];LD.bal+=v;LD.b=-1;lsave();bLight(i);
@@ -1104,11 +1135,12 @@ function bPay(i,big){
   else tone(300,.3,'sawtooth',.04,0,150);
   $('#bMsg').textContent=(big?'300,00 geschafft! ':'Ende bei 100,00 – ')+'+'+eur(v);bRender();
 }
-$('#bPress').onclick=()=>{
-  if(LD.b<0)return;
-  if(rf()<P_BONUS){LD.b++;lsave();const r=document.querySelector(`.brung[data-i="${LD.b}"]`).getBoundingClientRect();
+let bLock=false;
+$('#bPress').onclick=async()=>{
+  if(LD.b<0||bLock)return;
+  if(rf()<P_BONUS){LD.b++;lsave();bLight(LD.b);const r=document.querySelector(`.brung[data-i="${LD.b}"]`).getBoundingClientRect();
     sparks(r.left+r.width/2,r.top+r.height/2,'#ffd23f',30);tone(700+LD.b*120,.14,'triangle',.1);
-    if(LD.b===BONUS.length-1)bPay(LD.b,true);else{$('#bMsg').textContent=fmt(BONUS[LD.b]);bRender()}}
+    if(LD.b===BONUS.length-1)bPay(LD.b,true);else{$('#bMsg').textContent=fmt(BONUS[LD.b]);bLock=true;await wait(420);bLock=false;bRender()}}
   else bPay(0,false);
 };
 $('#bDone').onclick=()=>{$('#bonus').classList.remove('on');embers=0;lbusy=false;lmsg('Bonus ausgezahlt!','#ffd23f');lrender();lstats(true)};
