@@ -1008,6 +1008,8 @@ try{const s=JSON.parse(localStorage.getItem(LKEY));if(s&&s.v===4){
   LD.bp=s.bp===0?0:1; // dasselbe für die Bonusleiter
 }}catch(e){}
 const lsave=()=>{try{localStorage.setItem(LKEY,JSON.stringify(LD))}catch(e){}};
+// Einmalig zum Testen (Wunsch von Lukas): 5.000 € aufs Guthaben. Danach wieder klassisch 10 € (Neu spielen / Zurücksetzen).
+try{if(!localStorage.getItem('zufall-v1-test5000')){LD.bal=500000;LD.k=0;LD.amt=0;LD.b=-1;lsave();localStorage.setItem('zufall-v1-test5000','1')}}catch(e){}
 let lbusy=false,lnext=null,lhist=[];
 const lad=$('#ladder'),lctl=$('#ladCtl'),lbox=$('#ladBox');
 
