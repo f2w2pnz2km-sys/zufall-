@@ -13,6 +13,9 @@ Persönliche iPhone-Web-App (PWA) von Lukas. Sprache der App und der Antworten: 
 2. **Glücksrad** – pro Zeile ein Feld; nach dem Drehen „Drin lassen“ oder „Rausschmeißen“; Mischen; Rausgeworfene einzeln oder alle zurückholen.
 - Zahnrad oben rechts: Einstellungen (Akzentfarbe, Töne an/aus, Drehdauer kurz/normal/lang, Chooser-Zeit als Regler).
 - Kreis muss exakt unter dem Finger sitzen: Canvas-Größe jedes Bild über `clientWidth/clientHeight` prüfen, Touch-Position über `bpos()`.
+- iOS-Home-Bildschirm-Fehler: Höhe wird um die Statusleiste zu klein gemeldet → `fitH()` setzt `--apph` auf `screen.height`.
+- Service Worker lädt mit `cache:'no-store'`, damit Updates sofort ankommen.
+- Beispielnamen (Platzhalter/Standard): Benjamin, Netanyahu.
 - Leiste unten schwebt über dem Inhalt und folgt der iPhone-Rundung (`--navh`, `--navpb`).
 
 ## Daten

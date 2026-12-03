@@ -18,7 +18,7 @@
   --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);
   --round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   --ease:cubic-bezier(.2,.9,.25,1);
-  --navpb:max(calc(var(--sb) - 10px),6px);--navh:calc(64px + var(--navpb));--spring:cubic-bezier(.3,1.5,.5,1);
+  --navpb:max(calc(var(--sb) - 12px),6px);--navh:calc(64px + var(--navpb));--spring:cubic-bezier(.3,1.5,.5,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);overflow:hidden;overscroll-behavior:none;
@@ -218,7 +218,7 @@ h1.swap{animation:swapIn .45s var(--ease)}
 .done{width:100%;margin-top:14px;padding:16px;border-radius:18px;background:var(--card2);border:1px solid var(--line2);font:800 16px var(--round)}
 
 /* ---------- Leiste ---------- */
-nav{position:absolute;left:6px;right:6px;bottom:6px;z-index:5;display:flex;padding:6px 6px var(--navpb);
+nav{position:absolute;left:5px;right:5px;bottom:5px;z-index:5;display:flex;padding:6px 6px var(--navpb);
   border-radius:26px 26px max(26px,calc(var(--sb) + 14px)) max(26px,calc(var(--sb) + 14px));
   background:rgba(18,20,30,.72);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);
   border:1px solid var(--line2);box-shadow:0 14px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)}
@@ -232,6 +232,8 @@ nav button.on{color:#fff}
 nav button.on svg{transform:scale(1.12) rotate(-6deg)}
 
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+/* iPhone-Fix: auf dem Home-Bildschirm meldet iOS die Höhe zu klein – echte Bildschirmhöhe nutzen */
+#app,#sheet,.overlay,#fx,#bg{top:0;bottom:auto;height:var(--apph,100%)}
 </style>
 </head>
 <body>
@@ -797,12 +799,20 @@ function frame(now){
 }
 addEventListener('resize',()=>{sizeCv();sizeFx();WH.discKey='';gutter()});
 
+/* ---------- Volle Bildschirmhöhe (iPhone Home-Bildschirm) ---------- */
+function fitH(){
+  const sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  let h=innerHeight;
+  if(sa&&innerWidth<innerHeight&&screen.height>h&&screen.height-h<120)h=screen.height;
+  document.documentElement.style.setProperty('--apph',h+'px');
+}
+fitH();addEventListener('resize',fitH);addEventListener('orientationchange',()=>setTimeout(fitH,300));setTimeout(fitH,500);
 /* ---------- Start ---------- */
 applyAcc();sizeFx();showWait();
 let startTab='chooser';try{startTab=localStorage.getItem('zufall-v1-tab')||'chooser'}catch(e){}
 show(TITLES[startTab]?startTab:'chooser',true);upd();
 requestAnimationFrame(frame);
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 </script>
 </body>
 </html>
