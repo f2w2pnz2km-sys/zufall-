@@ -9,12 +9,14 @@ Persönliche iPhone-Web-App (PWA) von Lukas. Sprache der App und der Antworten: 
 - Online über GitHub Pages: https://f2w2pnz2km-sys.github.io/zufall-/ (Branch `main`, Ordner `/`)
 
 ## Bereiche (Leiste unten)
-1. **Chooser** – Feld für bis zu 10 Finger; liegen alle 2,5 s unverändert, wird einer zufällig ausgewählt (Scheinwerfer, Konfetti).
+1. **Chooser** – Feld für bis zu 10 Finger; liegen alle X s unverändert (einstellbar 2–4 s in 0,25-s-Schritten, Standard 2 s), wird einer zufällig ausgewählt (Scheinwerfer, Konfetti).
 2. **Glücksrad** – pro Zeile ein Feld; nach dem Drehen „Drin lassen“ oder „Rausschmeißen“; Mischen; Rausgeworfene einzeln oder alle zurückholen.
-- Zahnrad oben rechts: Einstellungen (Akzentfarbe, Töne an/aus, Drehdauer kurz/normal/lang).
+- Zahnrad oben rechts: Einstellungen (Akzentfarbe, Töne an/aus, Drehdauer kurz/normal/lang, Chooser-Zeit als Regler).
+- Kreis muss exakt unter dem Finger sitzen: Canvas-Größe jedes Bild über `clientWidth/clientHeight` prüfen, Touch-Position über `bpos()`.
+- Leiste unten schwebt über dem Inhalt und folgt der iPhone-Rundung (`--navh`, `--navpb`).
 
 ## Daten
-- Nur lokal im `localStorage`: `zufall-v1-rad` (`text`, `out`), `zufall-v1-tab`, `zufall-v1-prefs` (`acc`, `sound`, `spin`). Datenformat nicht brechen.
+- Nur lokal im `localStorage`: `zufall-v1-rad` (`text`, `out`), `zufall-v1-tab`, `zufall-v1-prefs` (`acc`, `sound`, `spin`, `wait`). Datenformat nicht brechen.
 
 ## Design
 - Immer **dunkles Design**, verspielt und animiert (Nutzer wünscht viel Animation und Glanz).

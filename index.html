@@ -17,7 +17,8 @@
   --text:#f3f4fa;--muted:#8d93a8;--acc:#8b5cf6;--acc2:#c4b5fd;--accA:rgba(139,92,246,.25);--accB:rgba(139,92,246,.12);
   --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);
   --round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  --ease:cubic-bezier(.2,.9,.25,1);--spring:cubic-bezier(.3,1.5,.5,1);
+  --ease:cubic-bezier(.2,.9,.25,1);
+  --navpb:max(calc(var(--sb) - 10px),6px);--navh:calc(64px + var(--navpb));--spring:cubic-bezier(.3,1.5,.5,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);overflow:hidden;overscroll-behavior:none;
@@ -39,7 +40,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 #app{position:fixed;inset:0;display:flex;flex-direction:column;z-index:1}
 
 /* ---------- Kopf ---------- */
-header{padding:calc(var(--st) + 8px) 18px 6px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:calc(var(--st) + 4px) 18px 6px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .ttl{min-width:0}
 .kicker{font:800 11px/1 var(--round);letter-spacing:2.6px;text-transform:uppercase;color:var(--acc2);display:flex;align-items:center;gap:7px;transition:color .5s}
 .kicker::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc);animation:blink 2.4s ease-in-out infinite}
@@ -62,7 +63,7 @@ h1.swap{animation:swapIn .45s var(--ease)}
 .page.on{opacity:1;pointer-events:auto;transform:none;visibility:visible;transition:opacity .38s var(--ease),transform .45s var(--ease),visibility 0s}
 
 /* ---------- Chooser ---------- */
-#chooserBox{flex:1;margin:6px 12px 10px;border-radius:30px;position:relative;overflow:hidden;touch-action:none;
+#chooserBox{flex:1;margin:4px 10px calc(var(--navh) + 8px);border-radius:30px;position:relative;overflow:hidden;touch-action:none;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
   background:radial-gradient(130% 90% at 50% 0%,rgba(255,255,255,.06) 0%,transparent 55%),linear-gradient(180deg,#11131d 0%,#0b0c13 100%);
   box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 0 0 1px var(--line2),inset 0 1px 0 rgba(255,255,255,.07);transition:box-shadow .4s}
@@ -86,7 +87,7 @@ h1.swap{animation:swapIn .45s var(--ease)}
 #chooserStatus.on{opacity:1;transform:translateX(-50%)}
 
 /* ---------- Glücksrad ---------- */
-#wheelScroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 28px;overscroll-behavior:contain}
+#wheelScroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px calc(var(--navh) + 24px);overscroll-behavior:contain}
 #stage{position:relative;width:100%;max-width:400px;margin:4px auto 0;aspect-ratio:1}
 #stage::before{content:"";position:absolute;inset:6%;border-radius:50%;background:var(--acc);filter:blur(46px);opacity:.28;transition:background .6s}
 #wheel{position:relative;width:100%;height:100%;display:block}
@@ -129,7 +130,7 @@ h1.swap{animation:swapIn .45s var(--ease)}
 #gutter i{display:block;height:28px;position:relative}
 #gutter i b{position:absolute;left:0;top:8px;width:12px;height:12px;border-radius:50%;box-shadow:0 0 10px currentColor;background:currentColor;animation:dotIn .35s var(--spring)}
 @keyframes dotIn{from{transform:scale(0)}}
-#names{flex:1;min-width:0;min-height:112px;resize:none;background:transparent;color:var(--text);border:0;outline:none;
+#names{flex:1;min-width:0;min-height:196px;resize:none;background:transparent;color:var(--text);border:0;outline:none;
   padding:14px 14px 14px 4px;font:600 17px/28px var(--round);white-space:pre;overflow-x:auto;overflow-y:hidden}
 #names::placeholder{color:#555b70}
 .note{color:var(--muted);font-size:13px;margin:9px 6px 0;line-height:1.4}
@@ -145,16 +146,21 @@ h1.swap{animation:swapIn .45s var(--ease)}
 .overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:24px;
   background:rgba(4,5,9,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .3s}
 .overlay.on{opacity:1;pointer-events:auto}
-#resCard{--c:#8b5cf6;position:relative;width:100%;max-width:350px;border-radius:30px;padding:30px 20px 18px;text-align:center;overflow:hidden;
+#resCard{--c:#8b5cf6;position:relative;width:100%;max-width:350px;border-radius:30px;padding:30px 20px 18px;text-align:center;
   background:linear-gradient(180deg,#171a26 0%,#0f1119 100%);border:1px solid var(--line2);
   box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px -10px var(--c);
   transform:scale(.7) translateY(30px);opacity:0;transition:transform .55s var(--spring),opacity .3s}
 .overlay.on #resCard{transform:none;opacity:1}
-#resCard::before{content:"";position:absolute;left:50%;top:-120px;width:300px;height:240px;margin-left:-150px;border-radius:50%;background:var(--c);filter:blur(60px);opacity:.45}
-#resCard::after{content:"";position:absolute;left:50%;top:-50%;width:200%;height:200%;margin-left:-100%;pointer-events:none;
-  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.05) 0deg 9deg,transparent 9deg 30deg);animation:rays 16s linear infinite}
+/* Effekte in eigener, sauber abgerundeter Ebene (iPhone schneidet sonst die Ecken nicht sauber ab) */
+#resCard .deco{position:absolute;inset:0;border-radius:inherit;overflow:hidden;z-index:0;pointer-events:none;
+  -webkit-clip-path:inset(0 round 30px);clip-path:inset(0 round 30px);-webkit-mask-image:-webkit-radial-gradient(white,black);transform:translateZ(0)}
+#resCard .deco i{position:absolute;display:block}
+#resCard .glow{left:50%;top:-140px;width:300px;height:260px;margin-left:-150px;border-radius:50%;background:radial-gradient(circle,var(--c) 0%,transparent 70%);opacity:.55}
+#resCard .rays{left:50%;top:50%;width:760px;height:760px;margin:-380px 0 0 -380px;
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.05) 0deg 9deg,transparent 9deg 30deg);animation:rays 16s linear infinite;
+  -webkit-mask-image:radial-gradient(circle,#000 0%,transparent 60%);mask-image:radial-gradient(circle,#000 0%,transparent 60%)}
 @keyframes rays{to{transform:rotate(360deg)}}
-#resCard>*{position:relative;z-index:1}
+#resCard>*:not(.deco){position:relative;z-index:1}
 .trophy{width:68px;height:68px;margin:0 auto 12px;border-radius:22px;display:grid;place-items:center;background:var(--c);
   box-shadow:0 12px 30px -6px var(--c),inset 0 1px 0 rgba(255,255,255,.4);animation:bob 2.4s ease-in-out infinite}
 .trophy svg{width:36px;height:36px;color:#fff;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
@@ -200,16 +206,26 @@ h1.swap{animation:swapIn .45s var(--ease)}
 .seg{display:flex;flex:none;background:rgba(255,255,255,.08);border-radius:12px;padding:3px}
 .seg button{padding:7px 10px;border-radius:9px;font:700 13px var(--round);color:var(--muted);transition:background .25s,color .25s}
 .seg button.on{background:var(--acc);color:#fff}
+.row.col{display:block}
+.rowtop{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.val{flex:none;font:800 20px var(--round);color:var(--acc2);min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+#waitRange{-webkit-appearance:none;appearance:none;width:100%;height:34px;margin:14px 0 2px;background:transparent;touch-action:pan-x}
+#waitRange::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(90deg,var(--acc) 0,var(--acc2) var(--p,0%),rgba(255,255,255,.12) var(--p,0%))}
+#waitRange::-moz-range-track{height:8px;border-radius:999px;background:linear-gradient(90deg,var(--acc) 0,var(--acc2) var(--p,0%),rgba(255,255,255,.12) var(--p,0%))}
+#waitRange::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.45),0 0 0 4px var(--accA)}
+#waitRange::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.45),0 0 0 4px var(--accA)}
+.ticks{display:flex;justify-content:space-between;font:700 12px var(--round);color:var(--muted);padding:0 4px}
 .done{width:100%;margin-top:14px;padding:16px;border-radius:18px;background:var(--card2);border:1px solid var(--line2);font:800 16px var(--round)}
 
 /* ---------- Leiste ---------- */
-nav{position:relative;margin:0 14px calc(var(--sb) + 6px);display:flex;padding:6px;border-radius:24px;
+nav{position:absolute;left:6px;right:6px;bottom:6px;z-index:5;display:flex;padding:6px 6px var(--navpb);
+  border-radius:26px 26px max(26px,calc(var(--sb) + 14px)) max(26px,calc(var(--sb) + 14px));
   background:rgba(18,20,30,.72);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);
   border:1px solid var(--line2);box-shadow:0 14px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)}
-#navPill{position:absolute;top:6px;bottom:6px;left:6px;width:calc(50% - 6px);border-radius:18px;
+#navPill{position:absolute;top:6px;height:46px;left:6px;width:calc(50% - 6px);border-radius:20px;
   background:linear-gradient(135deg,var(--acc),var(--acc2) 160%);box-shadow:0 8px 22px var(--accA),inset 0 1px 0 rgba(255,255,255,.3);
   transition:transform .5s var(--spring)}
-nav button{position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 0;
+nav button{position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0;
   color:var(--muted);font:800 14.5px var(--round);transition:color .35s}
 nav button svg{width:22px;height:22px;transition:transform .45s var(--spring)}
 nav button.on{color:#fff}
@@ -237,8 +253,8 @@ nav button.on svg{transform:scale(1.12) rotate(-6deg)}
         <div id="chooserHint">
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></div>
           <div class="big">Finger auflegen</div>
-          <div class="small">Alle legen einen Finger aufs Feld.<br>Nach 2,5 Sekunden Stillhalten wird einer ausgewählt.</div>
-          <div class="pills"><span class="pill">bis 10 Finger</span><span class="pill">2,5 Sek.</span></div>
+          <div class="small">Alle legen einen Finger aufs Feld.<br>Nach <span id="waitHint">2 Sekunden</span> Stillhalten wird einer ausgewählt.</div>
+          <div class="pills"><span class="pill">bis 10 Finger</span><span class="pill" id="waitPill">2 s</span></div>
         </div>
       </div>
     </section>
@@ -283,6 +299,7 @@ nav button.on svg{transform:scale(1.12) rotate(-6deg)}
 </div>
 
 <div class="overlay" id="res"><div id="resCard">
+  <div class="deco"><i class="glow"></i><i class="rays"></i></div>
   <div class="trophy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div>
   <div class="reslbl">Gewonnen hat</div>
   <div id="resName"></div>
@@ -298,7 +315,9 @@ nav button.on svg{transform:scale(1.12) rotate(-6deg)}
   <div class="row"><div><b>Töne</b><small>Klicken beim Drehen, Jubel beim Gewinner</small></div><button class="switch" id="soundSw" aria-label="Töne"></button></div>
   <div class="row"><div><b>Drehdauer</b><small>Wie lange das Glücksrad dreht</small></div>
     <div class="seg" id="spinSeg"><button data-v="short">Kurz</button><button data-v="normal">Normal</button><button data-v="long">Lang</button></div></div>
-  <div class="row"><div><b>Chooser</b><small>Bis zu 10 Finger · Auswahl nach 2,5 Sekunden Stillhalten</small></div></div>
+  <div class="row col"><div class="rowtop"><div><b>Chooser-Zeit</b><small>So lange müssen alle Finger stillhalten</small></div><span class="val" id="waitVal">2 s</span></div>
+    <input type="range" id="waitRange" min="2" max="4" step="0.25" value="2">
+    <div class="ticks"><span>2 s</span><span>3 s</span><span>4 s</span></div></div>
   <button class="done" id="sheetDone">Fertig</button>
 </div></div>
 
@@ -337,10 +356,14 @@ function mix(h,w,t){const a=hexRgb(h),b=hexRgb(w);return'#'+a.map((v,i)=>Math.ro
 const FONT='ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif';
 
 /* ---------- Einstellungen ---------- */
-let prefs={acc:'lila',sound:true,spin:'normal'};
+let prefs={acc:'lila',sound:true,spin:'normal',wait:2};
 try{const p=JSON.parse(localStorage.getItem('zufall-v1-prefs'));if(p&&typeof p==='object')prefs={...prefs,...p}}catch(e){}
 if(!ACCENTS.some(a=>a.k===prefs.acc))prefs.acc='lila';
 if(!SPIN_MS[prefs.spin])prefs.spin='normal';
+prefs.wait=clamp(Math.round((+prefs.wait||2)*4)/4,2,4);
+const secTxt=v=>String(v).replace('.',',')+' s';
+function showWait(){const t=secTxt(prefs.wait);$('#waitVal').textContent=t;$('#waitPill').textContent=t;$('#waitHint').textContent=t.replace(' s',' Sekunden');
+  const r=$('#waitRange');r.value=prefs.wait;r.style.setProperty('--p',((prefs.wait-2)/2*100)+'%')}
 function savePrefs(){try{localStorage.setItem('zufall-v1-prefs',JSON.stringify(prefs))}catch(e){}}
 function acc(){return ACCENTS.find(a=>a.k===prefs.acc)}
 function applyAcc(){
@@ -358,8 +381,11 @@ function buildSheet(){
   });
   $('#soundSw').classList.toggle('on',prefs.sound);
   document.querySelectorAll('#spinSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===prefs.spin));
+  showWait();
 }
 $('#soundSw').onclick=()=>{prefs.sound=!prefs.sound;savePrefs();buildSheet();if(prefs.sound)blip(880,.06)};
+let lastStep=null;
+$('#waitRange').addEventListener('input',e=>{const v=clamp(Math.round(parseFloat(e.target.value)*4)/4,2,4);if(v!==prefs.wait){prefs.wait=v;savePrefs();showWait();if(v!==lastStep){lastStep=v;tick()}}});
 document.querySelectorAll('#spinSeg button').forEach(b=>b.onclick=()=>{prefs.spin=b.dataset.v;savePrefs();buildSheet();blip(520,.04)});
 function openSheet(){buildSheet();$('#sheet').classList.add('on');$('#gear').classList.add('turn');blip(560,.04)}
 function closeSheet(){$('#sheet').classList.remove('on');$('#gear').classList.remove('turn')}
@@ -387,7 +413,8 @@ function whoosh(){tone(180,.35,'sawtooth',.03,0,60)}
 
 /* ---------- Effekte (Konfetti & Funken) ---------- */
 const fx=$('#fx'),fctx=fx.getContext('2d');let parts=[];
-function sizeFx(){const d=window.devicePixelRatio||1;fx.width=innerWidth*d;fx.height=innerHeight*d;fctx.setTransform(d,0,0,d,0,0)}
+let FXW=0,FXH=0;
+function sizeFx(){const d=window.devicePixelRatio||1,w=fx.clientWidth||innerWidth,h=fx.clientHeight||innerHeight;if(w===FXW&&h===FXH)return;FXW=w;FXH=h;fx.width=Math.round(w*d);fx.height=Math.round(h*d);fctx.setTransform(d,0,0,d,0,0)}
 function confetti(x,y,colors,n,spread,power){
   for(let i=0;i<n;i++){
     const a=-Math.PI/2+(rf()-.5)*spread,v=power*(.45+rf()*.75);
@@ -399,9 +426,9 @@ function sparks(x,y,c,n){
 }
 let fxDirty=false;
 function drawFx(){
-  if(!parts.length){if(fxDirty){fctx.clearRect(0,0,innerWidth,innerHeight);fxDirty=false}return}
-  fxDirty=true;fctx.clearRect(0,0,innerWidth,innerHeight);
-  parts=parts.filter(p=>p.t<p.life&&p.y<innerHeight+40);
+  if(!parts.length){if(fxDirty){fctx.clearRect(0,0,FXW,FXH);fxDirty=false}return}
+  sizeFx();fxDirty=true;fctx.clearRect(0,0,FXW,FXH);
+  parts=parts.filter(p=>p.t<p.life&&p.y<FXH+40);
   for(const p of parts){
     p.t++;p.vx*=p.dr;p.vy=p.vy*p.dr+p.g;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
     fctx.globalAlpha=Math.min(1,(p.life-p.t)/30);fctx.fillStyle=p.c;
@@ -438,11 +465,14 @@ function show(p,instant){
    CHOOSER
    ================================================================= */
 const box=$('#chooserBox'),cv=$('#cv'),ctx=cv.getContext('2d'),hint=$('#chooserHint'),stat=$('#chooserStatus');
-const WAIT=2500,MAX=10;
+const MAX=10;
+const waitMs=()=>prefs.wait*1000;
 const CH={f:new Map(),phase:'wait',changed:0,win:null,doneAt:0,emptyAt:0,rip:[],beat:-1,W:0,H:0,dpr:1,fade:0,stTxt:''};
-function sizeCv(){const r=box.getBoundingClientRect();CH.dpr=window.devicePixelRatio||1;CH.W=r.width;CH.H=r.height;cv.width=Math.round(CH.W*CH.dpr);cv.height=Math.round(CH.H*CH.dpr)}
+// Zeichenfläche immer genau so groß wie das Feld (wird jedes Bild geprüft)
+function sizeCv(){const d=window.devicePixelRatio||1,w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;if(w===CH.W&&h===CH.H&&d===CH.dpr)return;CH.dpr=d;CH.W=w;CH.H=h;cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
 function freeColor(){const used=new Set([...CH.f.values()].map(f=>f.c));const free=PAL.filter(c=>!used.has(c));return free.length?free[rnd(free.length)]:PAL[rnd(PAL.length)]}
-function bpos(t){const r=box.getBoundingClientRect();return{x:t.clientX-r.left,y:t.clientY-r.top}}
+// Fingerposition exakt im Feld (rechnet auch Animationen/Verschiebungen heraus)
+function bpos(t){const r=box.getBoundingClientRect(),sx=r.width?box.clientWidth/r.width:1,sy=r.height?box.clientHeight/r.height:1;return{x:(t.clientX-r.left-box.clientLeft)*sx,y:(t.clientY-r.top-box.clientTop)*sy}}
 function setStatus(txt){if(txt===CH.stTxt)return;CH.stTxt=txt;if(txt){stat.textContent=txt;stat.classList.add('on')}else stat.classList.remove('on')}
 function tStart(e){
   e.preventDefault();if(CH.phase==='done'||CH.phase==='reset')return;
@@ -509,19 +539,19 @@ function drawFinger(f,now,prog,alpha,scale){
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 
 function drawChooser(now){
-  if(!CH.W)sizeCv();const{W,H}=CH;
-  if(CH.phase==='count'&&CH.f.size&&now-CH.changed>=WAIT)pick(now);
+  sizeCv();const{W,H}=CH;
+  if(CH.phase==='count'&&CH.f.size&&now-CH.changed>=waitMs())pick(now);
   if(CH.phase==='done'&&CH.emptyAt&&now-CH.emptyAt>700){CH.phase='reset';CH.fade=now}
   if(CH.phase==='reset'&&now-CH.fade>450){CH.f.clear();CH.phase='wait';CH.win=null;CH.emptyAt=0}
   hint.classList.toggle('hide',CH.f.size>0);
   ctx.setTransform(CH.dpr,0,0,CH.dpr,0,0);ctx.clearRect(0,0,W,H);
-  const prog=CH.phase==='count'?clamp((now-CH.changed)/WAIT,0,1):0;
+  const prog=CH.phase==='count'?clamp((now-CH.changed)/waitMs(),0,1):0;
 
   // Status oben
   if(CH.phase==='count'){
-    const left=Math.max(0,(WAIT-(now-CH.changed))/1000);
+    const left=Math.max(0,(waitMs()-(now-CH.changed))/1000);
     setStatus(CH.f.size+' Finger · '+left.toFixed(1).replace('.',',')+' s');
-    const b=Math.floor((now-CH.changed)/500);if(b!==CH.beat&&b>0&&b<5){CH.beat=b;tone(520+b*90,.07,'triangle',.06)}
+    const b=Math.floor((now-CH.changed)/500);if(b!==CH.beat&&b>0&&b*500<waitMs()){CH.beat=b;tone(520+b*90,.07,'triangle',.06)}
   }else setStatus('');
 
   // Leerlauf: pulsierende Ringe in der Mitte
@@ -577,8 +607,8 @@ function colorOf(i,n){let c=PAL[i%PAL.length];if(n>1&&i===n-1&&i%PAL.length===0)
 const WH={rot:-Math.PI/2,spinning:false,kick:0,hl:null,rm:null,disc:null,discKey:'',S:0,lastSeg:null,last:0,anim:null};
 
 function sizeWheel(){
-  const r=wc.getBoundingClientRect(),d=window.devicePixelRatio||1;if(!r.width)return false;
-  if(WH.S!==r.width){WH.S=r.width;wc.width=Math.round(r.width*d);wc.height=Math.round(r.width*d);WH.discKey=''}
+  const w=wc.clientWidth,d=window.devicePixelRatio||1;if(!w)return false;
+  if(WH.S!==w){WH.S=w;wc.width=Math.round(w*d);wc.height=Math.round(w*d);WH.discKey=''}
   return true;
 }
 // Rad-Scheibe einmal vorzeichnen (flüssig beim Drehen)
@@ -741,7 +771,7 @@ function gutter(){
   const lines=ta.value.split('\n'),n=lines.filter(l=>l.trim()).length,g=$('#gutter');let k=0,html='';
   for(const l of lines){if(l.trim()){html+=`<i><b style="color:${colorOf(k,n)}"></b></i>`;k++}else html+='<i></i>'}
   if(g.innerHTML!==html)g.innerHTML=html;
-  ta.style.height='auto';ta.style.height=Math.max(112,ta.scrollHeight)+'px';
+  ta.style.height='auto';ta.style.height=Math.max(196,ta.scrollHeight)+'px';
 }
 ta.value=st.text;
 ta.addEventListener('input',()=>{st.text=ta.value;save();WH.hl=null;upd()});
@@ -759,7 +789,7 @@ function frame(now){
 addEventListener('resize',()=>{sizeCv();sizeFx();WH.discKey='';gutter()});
 
 /* ---------- Start ---------- */
-applyAcc();sizeFx();
+applyAcc();sizeFx();showWait();
 let startTab='chooser';try{startTab=localStorage.getItem('zufall-v1-tab')||'chooser'}catch(e){}
 show(TITLES[startTab]?startTab:'chooser',true);upd();
 requestAnimationFrame(frame);
