@@ -421,8 +421,8 @@ nav button.on svg{transform:scale(1.12) rotate(-6deg)}
             <li><b>Ausspielung</b>: Von 240 geht es per Drücken auf „Ausspielung“. Dort läuft das Licht kurz über die oberen Stufen und bleibt stehen – nie auf 0, mindestens 4,00. Je höher, desto seltener.</li>
             <li><b>Oben (ab 4,00)</b>: Verlieren heißt nicht 0, sondern genauso weit runter wie es hoch gegangen wäre – z. B. bei 20: hoch auf 32 oder runter auf 8. Von dort drückst du weiter.</li>
             <li><b>Teilen</b>: Der Unterschied zur Stufe darunter kommt sicher aufs Guthaben, du spielst eine Stufe tiefer weiter.</li>
-            <li><b>Karte</b>: Dein Gewinn verlässt die Leiter. Rot oder Schwarz? Richtig = doppelt, falsch = 0 (bis 300,00). Gibt es den Betrag auf der Leiter (z. B. 0,30 → 0,60), kannst du dort weiterspielen.</li>
-            <li><b>Ganz oben (140,00)</b>: Nehmen – oder Bonusleiter. Du startest dort mit deinen 140,00. Pro Druck eine Stufe hoch oder eine runter: 140 → 180 oder 100, 260 → 300 oder 220. Bei 100 heißt es 140 oder 0. Nach dem ersten Druck jederzeit nehmen.</li>
+            <li><b>Karte</b>: Dein Gewinn verlässt die Leiter. Rot oder Schwarz? Richtig = doppelt, falsch = 0 – höchstens bis 140,00 wie die Leiter. Du kannst jederzeit zurück auf die Leiter: auf die höchste Stufe, die in deinen Betrag passt, der Rest kommt sicher aufs Guthaben.</li>
+            <li><b>Ganz oben (140,00)</b>: Nehmen – oder Bonusleiter. Du startest dort mit deinen 140,00. Pro Druck eine Stufe hoch oder eine runter: 140 → 180 oder 100, 260 → 300 oder 220. Fällst du auf 100, ist der Bonus sofort vorbei und du bekommst 100,00 – weniger geht nicht. Nach dem ersten Druck jederzeit nehmen.</li>
           </ul>
         </details>
       </div></div>
@@ -962,7 +962,7 @@ $('#spinBtn').onclick=spin;hub.onclick=spin;wc.addEventListener('click',spin);
    Start bei 10, das Licht springt ständig zwischen nächster Stufe und 0.
    Drücken entscheidet sofort: hoch oder 0.
    ================================================================= */
-const LKEY='zufall-v1-leiter',STAKE=10,START=1000,CARD_MAX=30000;
+const LKEY='zufall-v1-leiter',STAKE=10,START=1000,CARD_MAX=14000; // Kartenrisiko höchstens bis 140 wie die Leiter
 const A=7; // Stufe „Ausspielung“ (man bleibt dort nie stehen)
 // VAL[A]=480 ist der Durchschnitt der Ausspielung → 2,40 → Ausspielung = 50 %
 const VAL=[0,10,15,30,60,120,240,480,400,800,1200,2000,3200,5200,8400,14000],TOPK=VAL.length-1;
@@ -997,6 +997,8 @@ const lab=c=>c<400?String(c):`${Math.floor(c/100)}<small>${String(c%100).padStar
 const pct=p=>String(Math.round(p*1000)/10).replace('.',',')+' %';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const ladIdx=c=>{const i=VAL.indexOf(c);return i>0&&i!==A?i:-1};
+// Höchste Leiterstufe, die nicht mehr als c ist (für den Wechsel vom Kartenrisiko auf die Leiter)
+const ladFloor=c=>{let best=-1;for(let i=1;i<=TOPK;i++)if(i!==A&&VAL[i]<=c&&(best<0||VAL[i]>VAL[best]))best=i;return best};
 
 let LD={v:4,bal:START,k:0,amt:0,b:-1,sk:1,pr:1,bp:1};
 try{const s=JSON.parse(localStorage.getItem(LKEY));if(s&&s.v===4){
@@ -1052,14 +1054,14 @@ function lrender(){
   if(!lbusy&&!LD.k&&!LD.amt&&LD.b<0&&LD.bal>=STAKE)rung(LD.sk).classList.add('here');
   let h='';const dis=lbusy?' disabled':'';
   if(LD.amt){
-    const can=LD.amt*2<=CARD_MAX,li=ladIdx(LD.amt);
+    const can=LD.amt*2<=CARD_MAX,li=ladFloor(LD.amt),rest=li>0?LD.amt-VAL[li]:0;
     h=`<div class="cardbox"><div class="cardamt"><small>Im Kartenrisiko</small>${eur(LD.amt)}</div>
       <div class="cardrow">${cardHTML(lnext,!lnext)}</div>
       <div class="hist">${lhist.map(c=>`<i class="${SUITS[c.s][1]?'r':''}">${SUITS[c.s][0]}</i>`).join('')}</div></div>
       <div class="lgrid two">
         <button class="lbtn red" data-a="red"${dis||(can?'':' disabled')}>♥ Rot<small>→ ${eur(LD.amt*2)}</small></button>
         <button class="lbtn black" data-a="black"${dis||(can?'':' disabled')}>♠ Schwarz<small>→ ${eur(LD.amt*2)}</small></button>
-        ${li>0?`<button class="lbtn ladder" data-a="toladder"${dis}>⇧ Zur Leiter<small>weiter ab ${fmt(LD.amt)}</small></button>`:''}
+        ${li>0?`<button class="lbtn ladder" data-a="toladder"${dis}>⇧ Zur Leiter<small>${rest?'auf '+short(VAL[li])+' · +'+fmt(rest)+' sicher':'weiter ab '+short(VAL[li])}</small></button>`:''}
         <button class="lbtn take${li>0?' half':''}" data-a="take"${dis}>Nehmen · +${eur(LD.amt)}</button></div>`;
   }else if(!LD.k){
     if(LD.bal<STAKE)h=`<div class="lost">Verloren</div><div class="lostsub">Die 10,00 € sind weg.</div><button class="cta" id="lRefill"><span>Neu spielen · 10,00 € laden</span></button>`;
@@ -1127,8 +1129,8 @@ async function lact(a){
   if(a==='split'){if(k<2)return;const p=prevK(k),s=VAL[k]-VAL[p];LD.bal+=s;LD.k=p;lsave();
     lmsg('+'+eur(s)+' gesichert, weiter mit '+fmt(VAL[p]),'#93c5fd');blip(740,.08);light(p,true);rungFx(p,'#93c5fd',24);lstats(true);settle();return}
   if(a==='card'){wobStop();LD.amt=VAL[k];LD.k=0;lnext=null;lhist=[];lsave();lmsg('Rot oder Schwarz?');blip(600,.05);lrender();return}
-  if(a==='toladder'){const i=ladIdx(LD.amt);if(i<0)return;LD.k=i;LD.amt=0;lnext=null;lhist=[];lsave();
-    lmsg('Zurück auf der Leiter bei '+fmt(VAL[i]),'#ffd23f');light(i,true);rungFx(i,'#ffd23f',30);blip(760,.08);settle();return}
+  if(a==='toladder'){const i=ladFloor(LD.amt);if(i<0)return;const rest=LD.amt-VAL[i];LD.bal+=rest;LD.k=i;LD.amt=0;LD.pr=1;lnext=null;lhist=[];lsave();if(rest)lstats(true);
+    lmsg('Zurück auf der Leiter bei '+short(VAL[i])+(rest?' · +'+fmt(rest)+' aufs Guthaben':''),'#ffd23f');light(i,true);rungFx(i,'#ffd23f',30);blip(760,.08);settle();return}
   if(a==='risk'){
     wobStop();const up=k+1;LD.pr=1;
     if(rf()>=pUp(k)){const d=downK(k);
@@ -1155,7 +1157,7 @@ async function lact(a){
     const win=(SUITS[lnext.s][1]===1)===(a==='red');lhist=[lnext,...lhist].slice(0,8);
     if(win){LD.amt*=2;lsave();const r=nc.getBoundingClientRect();sparks(r.left+r.width/2,r.top+r.height/2,'#ffd23f',30);
       tone(660,.12,'triangle',.1);tone(990,.2,'triangle',.1,.1);
-      lmsg('Richtig! Jetzt '+eur(LD.amt)+(ladIdx(LD.amt)>0?' – gibt es auf der Leiter':''),'#4ade80');await wait(500)}
+      lmsg('Richtig! Jetzt '+eur(LD.amt)+(LD.amt*2>CARD_MAX?' – höher geht es nicht, nimm oder geh zur Leiter':''),'#4ade80');await wait(500)}
     else{await wait(250);lhist=[];lnext=null;lbusy=false;lose();lrender();return}
     lnext=null;lbusy=false;lrender();return;
   }
@@ -1168,16 +1170,14 @@ function bLight(i){wobStop();document.querySelectorAll('.brung').forEach(r=>{r.c
 function bRender(){
   const done=LD.b<0;
   $('#bPress').hidden=done;$('#bTake').hidden=done;$('#bDone').hidden=!done;
-  if(!done){const dn=LD.b?LD.b-1:-1;wobble('#bLadder .brung','i',LD.b,LD.b+1,dn);
-    $('#bPress').querySelector('span').textContent=`DRÜCKEN → ${fmt(BONUS[LD.b+1])} oder ${LD.b?fmt(BONUS[dn]):'0'}`;
+  if(!done){const dn=LD.b-1;wobble('#bLadder .brung','i',LD.b,LD.b+1,dn);
+    $('#bPress').querySelector('span').textContent=`DRÜCKEN → ${fmt(BONUS[LD.b+1])} oder ${fmt(BONUS[dn])}${dn===0?' (Ende)':''}`;
     const t=$('#bTake');t.disabled=!LD.bp;t.querySelector('span').textContent=LD.bp?`Nehmen · +${eur(BONUS[LD.b])}`:'Nehmen – erst drücken'}
 }
 function openBonus(){
   lbusy=true;lrender();light(null);$('#bMsg').textContent='';$('#bonus').classList.add('on');embers=1;whoosh();bRender();
 }
-function bPay(i,kind){ // kind: 'top' | 'end' (bei 100 verloren → 0) | 'take'
-  if(kind==='end'){LD.b=-1;lsave();bLight(-1);boxFx('lose');tone(240,.35,'sawtooth',.05,0,80);if(navigator.vibrate)navigator.vibrate([60,40,60]);
-    $('#bMsg').textContent='Leider 0 – Bonus vorbei';bRender();return}
+function bPay(i,kind){ // kind: 'top' | 'end' (auf 100 gefallen → 100 gewonnen, Ende) | 'take'
   const v=BONUS[i];LD.bal+=v;LD.b=-1;lsave();bLight(i);
   const r=document.querySelector(`.brung[data-i="${i}"]`).getBoundingClientRect();
   sparks(r.left+r.width/2,r.top+r.height/2,kind==='end'?'#ff9500':'#ffd23f',kind==='top'?70:35);
@@ -1185,14 +1185,14 @@ function bPay(i,kind){ // kind: 'top' | 'end' (bei 100 verloren → 0) | 'take'
     for(let j=0;j<4;j++)setTimeout(()=>confetti(innerWidth*(.15+.23*j),innerHeight*.35,['#ffd23f','#ff9500','#ff3b30','#fff6c2'],80,TAU,15),j*220)}
   else if(kind==='take')[784,988,1175].forEach((f,j)=>tone(f,.15,'triangle',.09,j*.07));
   else tone(300,.3,'sawtooth',.04,0,150);
-  $('#bMsg').textContent=(kind==='top'?'300,00 geschafft! ':'')+'+'+eur(v);bRender();
+  $('#bMsg').textContent=(kind==='top'?'300,00 geschafft! ':kind==='end'?'Auf 100 – Bonus vorbei, ':'')+'+'+eur(v);bRender();
 }
 let bLock=false;
 $('#bPress').onclick=async()=>{
   if(LD.b<0||bLock)return;
   const up=rf()<P_BONUS[LD.b];LD.bp=1;
-  if(!up&&LD.b===0){bPay(0,'end');return}
   LD.b+=up?1:-1;lsave();bLight(LD.b);
+  if(LD.b===0){bPay(0,'end');return}
   const r=document.querySelector(`.brung[data-i="${LD.b}"]`).getBoundingClientRect();
   if(up){sparks(r.left+r.width/2,r.top+r.height/2,'#ffd23f',30);tone(700+LD.b*120,.14,'triangle',.1)}
   else{sparks(r.left+r.width/2,r.top+r.height/2,'#ff9500',16);tone(330,.25,'sawtooth',.04,0,200);if(navigator.vibrate)navigator.vibrate(40)}
@@ -1201,7 +1201,7 @@ $('#bPress').onclick=async()=>{
   bLock=true;await wait(420);bLock=false;bRender();
 };
 $('#bTake').onclick=()=>{if(LD.b<0||bLock||!LD.bp)return;bPay(LD.b,'take')};
-$('#bDone').onclick=()=>{$('#bonus').classList.remove('on');embers=0;lbusy=false;lmsg($('#bMsg').textContent.startsWith('Leider')?'Bonus verloren':'Bonus ausgezahlt!',$('#bMsg').textContent.startsWith('Leider')?'#ff6b81':'#ffd23f');lrender();lstats(true)};
+$('#bDone').onclick=()=>{$('#bonus').classList.remove('on');embers=0;lbusy=false;lmsg('Bonus ausgezahlt!','#ffd23f');lrender();lstats(true)};
 function emberFx(){
   if(!embers)return;
   for(let i=0;i<2;i++)parts.push({x:rf()*innerWidth,y:innerHeight+5,vx:(rf()-.5)*1.4,vy:-(2+rf()*3.5),g:-.015,dr:.995,r:0,vr:0,w:1.5+rf()*2.5,h:0,
