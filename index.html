@@ -409,7 +409,8 @@ nav button.on svg{transform:scale(1.12) rotate(-6deg)}
         <details class="rules"><summary>So läuft die Leiter ›</summary>
           <p>Spielgeld, kein echtes Geld: du hast 10,00 €. Wähle deinen Einsatz (10 bis 120) – du startest genau auf dieser Stufe. Das Licht springt ständig zwischen der nächsten Stufe und 0. Drückst du, geht es sofort hoch oder auf 0. Sind die 10,00 € weg: „Neu spielen“.</p>
           <ul>
-            <li><b>Ausspielung</b>: Von 240 geht es per Drücken auf „Ausspielung“. Dort läuft das Licht kurz über die oberen Stufen und bleibt stehen – oder auf 0.</li>
+            <li><b>Ausspielung</b>: Von 240 geht es per Drücken auf „Ausspielung“. Dort läuft das Licht kurz über die oberen Stufen und bleibt stehen – nie auf 0, mindestens 4,00. Je höher, desto seltener.</li>
+            <li><b>Oben (ab 4,00)</b>: Verlieren heißt nicht 0, sondern genauso weit runter wie es hoch gegangen wäre – z. B. bei 20: hoch auf 32 oder runter auf 8. Von dort drückst du weiter.</li>
             <li><b>Teilen</b>: Der Unterschied zur Stufe darunter kommt sicher aufs Guthaben, du spielst eine Stufe tiefer weiter.</li>
             <li><b>Karte</b>: Dein Gewinn verlässt die Leiter. Rot oder Schwarz? Richtig = doppelt, falsch = 0 (bis 300,00). Gibt es den Betrag auf der Leiter (z. B. 0,30 → 0,60), kannst du dort weiterspielen.</li>
             <li><b>Ganz oben (140,00)</b>: Nehmen – oder Bonusleiter. Dort sind 100,00 sicher, pro Druck geht es eine Stufe hoch. Du endest bei 100,00 oder bei 300,00.</li>
@@ -953,12 +954,22 @@ const LKEY='zufall-v1-leiter',STAKE=10,START=1000,CARD_MAX=30000;
 const A=7; // Stufe „Ausspielung“ (man bleibt dort nie stehen)
 // VAL[A]=480 ist der Durchschnitt der Ausspielung → 2,40 → Ausspielung = 50 %
 const VAL=[0,10,15,30,60,120,240,480,400,800,1200,2000,3200,5200,8400,14000],TOPK=VAL.length-1;
-const ODDS_AUS=[[0,32],[8,45],[9,13],[10,5.5],[11,2.6],[12,1.3],[13,.45],[14,.12],[15,.03]]; // Ø 4,81 €
+const ODDS_AUS=[[8,55],[9,22],[10,11],[11,6],[12,3.5],[13,1.6],[14,.7],[15,.2]]; // nie 0: mindestens 4,00, je höher desto seltener
 const BONUS=[10000,14000,18000,22000,26000,30000],P_BONUS=.8; // 100 sicher, pro Druck 80 % hoch
 const SUITS=[['♥',1],['♦',1],['♣',0],['♠',0]],RANKS=['2','3','4','5','6','7','8','9','10','B','D','K','A'];
 function pickW(list){const tot=list.reduce((a,b)=>a+b[1],0);let x=rnd(1e6)/1e6*tot;for(const[k,w]of list){if(x<w)return k;x-=w}return list[list.length-1][0]}
 // Chance hoch: etwas besser als fair (Wert ÷ Wert oben × 1,2, aus 50 % werden 60 %), höchstens 85 % – wird nicht angezeigt
-const pUp=k=>Math.min(.85,VAL[k]/VAL[k+1]*1.2);
+const pUp=k=>k>A?.6:Math.min(.85,VAL[k]/VAL[k+1]*1.2);
+// Wohin es beim Verlieren geht: unten (bis 240) auf 0 („×2 oder 0“).
+// Oben (ab 4,00) gleicher Abstand nach unten wie nach oben: 20 → 32 oder 8.
+// Gibt es den Betrag nicht, die nächste Stufe darüber (84 → 140 oder 32) – nie schlechter.
+function downK(k){
+  if(k<=A)return 0;
+  const t=2*VAL[k]-VAL[k+1];if(t<=0)return 0;
+  for(let i=A+1;i<k;i++)if(VAL[i]>=t)return i;
+  return 0;
+}
+const short=c=>c<400?String(c):fmt(c);
 const STAKES=[1,2,3,4,5]; // Einsatz = Startstufe: 10, 15, 30, 60, 120
 const prevK=k=>k-1===A?A-1:k-1;
 const fmt=c=>(c/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -999,7 +1010,7 @@ function wobble(sel,keyAttr,here,up,down){
     if(prefs.sound)tone(ph?1250:620,.025,'square',.012)};
   step();wob=setInterval(step,240);
 }
-function ladWobble(){if(LD.k&&LD.k<TOPK&&!LD.amt)wobble('#ladder .rung','k',LD.k,LD.k+1,0)}
+function ladWobble(){if(LD.k&&LD.k<TOPK&&!LD.amt)wobble('#ladder .rung','k',LD.k,LD.k+1,downK(LD.k))}
 
 function lmsg(t,c){const m=$('#ladMsg');m.textContent=t||'';m.style.color=c||'';m.classList.remove('pop');void m.offsetWidth;if(t)m.classList.add('pop')}
 function bumpEl(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
@@ -1040,7 +1051,7 @@ function lrender(){
   }else{
     const k=LD.k,p=prevK(k);
     h=`<div class="lgrid">
-      <button class="lbtn hot press" data-a="risk"${dis}>DRÜCKEN<small>${k+1===A?'Ausspielung':lab(VAL[k+1]).replace(/<[^>]+>/g,m=>m==='<small>'?',':'')} oder 0</small></button>
+      <button class="lbtn hot press" data-a="risk"${dis}>DRÜCKEN<small>${k+1===A?'Ausspielung':short(VAL[k+1])} oder ${short(VAL[downK(k)])}</small></button>
       <button class="lbtn" data-a="split"${dis||(k<2?' disabled':'')}>Teilen<small>${k<2?'ab 0,15':'+'+fmt(VAL[k]-VAL[p])+' sicher'}</small></button>
       <button class="lbtn" data-a="card"${dis}>Karte<small>Rot / Schwarz</small></button>
       <button class="lbtn takes" data-a="take"${dis}>Nehmen<small>+${fmt(VAL[k])}</small></button></div>`;
@@ -1093,13 +1104,16 @@ async function lact(a){
     lmsg('Zurück auf der Leiter bei '+fmt(VAL[i]),'#ffd23f');light(i,true);rungFx(i,'#ffd23f',30);blip(760,.08);settle();return}
   if(a==='risk'){
     wobStop();const up=k+1;
-    if(rf()>=pUp(k)){lose();lrender();return}
+    if(rf()>=pUp(k)){const d=downK(k);
+      if(!d){lose();lrender();return}
+      LD.k=d;lsave();light(d,true);boxFx('lose');tone(330,.25,'sawtooth',.04,0,200);if(navigator.vibrate)navigator.vibrate(40);
+      lmsg('Runter auf '+short(VAL[d])+' – weiter drücken!','#ff9f6b');settle();return}
     if(up===A){ // Ausspielung über die oberen Stufen
       lbusy=true;light(A);lmsg('AUSSPIELUNG!','#e9d5ff');rungFx(A,'#ec4899',40);fanfare();lrender();await wait(600);
       const res=pickW(ODDS_AUS);
-      await runLight([0,8,9,10,11,12,13,14,15],res,22,light,x=>tone(400+(x?x-7:0)*90,.04,'square',.025),260);
+      await runLight([8,9,10,11,12,13,14,15],res,22,light,x=>tone(400+(x-7)*90,.04,'square',.025),260);
       lbusy=false;
-      if(res){LD.k=res;lsave();light(res,true);upFx(res);lmsg('Ausspielung: '+eur(VAL[res])+'!','#ffd23f');settle()}else{lose();lmsg('Ausspielung: leider 0','#ff6b81');lrender()}
+      LD.k=res;lsave();light(res,true);upFx(res);lmsg('Ausspielung: '+eur(VAL[res])+'!','#ffd23f');settle();
       return;
     }
     LD.k=up;lsave();light(up,true);upFx(up);
