@@ -992,12 +992,13 @@ const pct=p=>String(Math.round(p*1000)/10).replace('.',',')+' %';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const ladIdx=c=>{const i=VAL.indexOf(c);return i>0&&i!==A?i:-1};
 
-let LD={v:4,bal:START,k:0,amt:0,b:-1,sk:1};
+let LD={v:4,bal:START,k:0,amt:0,b:-1,sk:1,pr:1};
 try{const s=JSON.parse(localStorage.getItem(LKEY));if(s&&s.v===4){
   const b=Math.floor(+s.bal);LD.bal=isFinite(b)&&b>=0?b:START;
   LD.k=clamp(Math.floor(+s.k)||0,0,TOPK);if(LD.k===A)LD.k=0;
   LD.amt=clamp(Math.floor(+s.amt)||0,0,CARD_MAX);LD.b=clamp(Math.floor(+s.b),-1,BONUS.length-1);if(!isFinite(LD.b))LD.b=-1;
   LD.sk=ALLSTK.includes(+s.sk)?+s.sk:1;
+  LD.pr=s.pr===0?0:1; // 0 = nach dem Start noch nicht gedrückt
 }}catch(e){}
 const lsave=()=>{try{localStorage.setItem(LKEY,JSON.stringify(LD))}catch(e){}};
 let lbusy=false,lnext=null,lhist=[];
@@ -1067,9 +1068,9 @@ function lrender(){
     const k=LD.k,p=prevK(k);
     h=`<div class="lgrid">
       <button class="lbtn hot press" data-a="risk"${dis}>DRÜCKEN<small>${k+1===A?'Ausspielung':short(VAL[k+1])} oder ${short(VAL[downK(k)])}</small></button>
-      <button class="lbtn" data-a="split"${dis||(k<2?' disabled':'')}>Teilen<small>${k<2?'ab 0,15':'+'+fmt(VAL[k]-VAL[p])+' sicher'}</small></button>
-      <button class="lbtn" data-a="card"${dis}>Karte<small>Rot / Schwarz</small></button>
-      <button class="lbtn takes" data-a="take"${dis}>Nehmen<small>+${fmt(VAL[k])}</small></button></div>`;
+      <button class="lbtn" data-a="split"${dis||(k<2||!LD.pr?' disabled':'')}>Teilen<small>${!LD.pr?'erst drücken':k<2?'ab 0,15':'+'+fmt(VAL[k]-VAL[p])+' sicher'}</small></button>
+      <button class="lbtn" data-a="card"${dis||(!LD.pr?' disabled':'')}>Karte<small>${LD.pr?'Rot / Schwarz':'erst drücken'}</small></button>
+      <button class="lbtn takes" data-a="take"${dis||(!LD.pr?' disabled':'')}>Nehmen<small>${LD.pr?'+'+fmt(VAL[k]):'erst drücken'}</small></button></div>`;
   }
   lctl.innerHTML=h;
   const p=$('#lPlay');if(p)p.onclick=lstart;
@@ -1101,11 +1102,12 @@ async function settle(){lbusy=true;lrender();await wait(420);lbusy=false;lrender
 function lstart(){
   const st=VAL[LD.sk];
   if(lbusy||LD.k||LD.amt||LD.bal<st||LD.b>=0)return;
-  LD.bal-=st;LD.k=LD.sk;lsave();blip(520,.06);lmsg('Bei '+VAL[LD.k]+' – drücken!','#ffd23f');lrender();
+  LD.bal-=st;LD.k=LD.sk;LD.pr=0;lsave();blip(520,.06);lmsg('Bei '+VAL[LD.k]+' – drücken!','#ffd23f');lrender();
 }
 async function lact(a){
   if(lbusy)return;
   const k=LD.k;
+  if(!LD.pr&&LD.k&&(a==='take'||a==='split'||a==='card'))return; // nach dem Start erst einmal drücken
   if(a==='take'){
     const v=LD.amt||VAL[k];if(!v)return;
     if(!LD.amt)rungFx(k,'#4ade80',40);else{const r=lctl.getBoundingClientRect();sparks(r.left+r.width/2,r.top+40,'#4ade80',40)}
@@ -1119,7 +1121,7 @@ async function lact(a){
   if(a==='toladder'){const i=ladIdx(LD.amt);if(i<0)return;LD.k=i;LD.amt=0;lnext=null;lhist=[];lsave();
     lmsg('Zurück auf der Leiter bei '+fmt(VAL[i]),'#ffd23f');light(i,true);rungFx(i,'#ffd23f',30);blip(760,.08);settle();return}
   if(a==='risk'){
-    wobStop();const up=k+1;
+    wobStop();const up=k+1;LD.pr=1;
     if(rf()>=pUp(k)){const d=downK(k);
       if(!d){lose();lrender();return}
       LD.k=d;lsave();light(d,true);boxFx('lose');tone(330,.25,'sawtooth',.04,0,200);if(navigator.vibrate)navigator.vibrate(40);
@@ -1191,7 +1193,7 @@ $('#resetApp').onclick=()=>{
   if(!confirm('App wirklich zurücksetzen?\nAlle Namen im Glücksrad werden gelöscht und die Leiter startet wieder mit 10,00 €.'))return;
   st={text:'',out:[]};ta.value='';save();WH.hl=null;WH.discKey='';upd();
   $('#bonus').classList.remove('on');embers=0;wobStop();lbusy=false;lnext=null;lhist=[];lmore=false;
-  LD={v:4,bal:START,k:0,amt:0,b:-1,sk:1};lsave();lmsg('');lrender();
+  LD={v:4,bal:START,k:0,amt:0,b:-1,sk:1,pr:1};lsave();lmsg('');lrender();
   closeSheet();tone(520,.15,'triangle',.08);tone(390,.2,'triangle',.06,.1);
 }; // Bonus war offen → weiter
 
