@@ -282,14 +282,15 @@ h1.swap{animation:swapIn .45s var(--ease)}
   filter:drop-shadow(0 0 18px rgba(255,110,0,.75));animation:bob 2.4s ease-in-out infinite}
 .bsub{color:#ffd6a8;font:700 14px var(--round);margin-bottom:8px;text-align:center}
 #bLadder{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(82vw,330px)}
-.brung{height:clamp(46px,6.4vh,60px);border-radius:14px;display:grid;place-items:center;font:900 28px var(--round);color:#fff;font-variant-numeric:tabular-nums;position:relative;overflow:hidden;
+.brung{height:clamp(46px,6.4vh,60px);border-radius:14px;display:flex;align-items:center;justify-content:center;font:900 28px var(--round);color:#fff;font-variant-numeric:tabular-nums;position:relative;overflow:hidden;
   background:linear-gradient(180deg,#5a0a0a,#2a0404);border:3px solid #ff3b30;box-shadow:0 0 14px rgba(255,59,48,.35),inset 0 1px 0 rgba(255,255,255,.15);transition:all .08s}
 .brung.lit{color:#2b1000;background:linear-gradient(180deg,#fff6c2,#ffd23f 45%,#ff9500);border-color:#fff;box-shadow:0 0 30px rgba(255,170,0,.95),0 0 70px rgba(255,80,0,.55);transform:scale(1.07)}
 .brung.lit::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%) 0 0/250% 100% no-repeat;animation:rshine 1.2s linear infinite}
 #bMsg{min-height:30px;font:900 22px var(--round);color:#ffd23f;margin-top:8px;text-align:center}
 #bonus .cta{max-width:330px;margin-top:6px;background:linear-gradient(135deg,#ff3b30,#ff9500)}
 #bonus .cta[hidden]{display:none}
-#bDone{background:linear-gradient(135deg,#16a34a,#4ade80)!important}
+#bDone,#bTake{background:linear-gradient(135deg,#16a34a,#4ade80)!important}
+#bTake::after{display:none}
 
 /* ---------- Einstellungen ---------- */
 #sheet{position:fixed;inset:0;z-index:45;pointer-events:none}
@@ -420,7 +421,7 @@ nav button.on svg{transform:scale(1.12) rotate(-6deg)}
             <li><b>Oben (ab 4,00)</b>: Verlieren heißt nicht 0, sondern genauso weit runter wie es hoch gegangen wäre – z. B. bei 20: hoch auf 32 oder runter auf 8. Von dort drückst du weiter.</li>
             <li><b>Teilen</b>: Der Unterschied zur Stufe darunter kommt sicher aufs Guthaben, du spielst eine Stufe tiefer weiter.</li>
             <li><b>Karte</b>: Dein Gewinn verlässt die Leiter. Rot oder Schwarz? Richtig = doppelt, falsch = 0 (bis 300,00). Gibt es den Betrag auf der Leiter (z. B. 0,30 → 0,60), kannst du dort weiterspielen.</li>
-            <li><b>Ganz oben (140,00)</b>: Nehmen – oder Bonusleiter. Dort sind 100,00 sicher, pro Druck geht es eine Stufe hoch. Du endest bei 100,00 oder bei 300,00.</li>
+            <li><b>Ganz oben (140,00)</b>: Nehmen – oder Bonusleiter. Dort sind 100,00 sicher. Pro Druck eine Stufe hoch oder eine runter (z. B. 260 → 300 oder 220), bei 100 runter heißt Ende mit 100,00. Jederzeit nehmen.</li>
           </ul>
         </details>
       </div></div>
@@ -451,10 +452,11 @@ nav button.on svg{transform:scale(1.12) rotate(-6deg)}
 
 <div id="bonus">
   <div class="btitle">BONUS</div>
-  <div class="bsub">100,00 sind sicher – schaffst du es bis 300,00?</div>
+  <div class="bsub">100,00 sind sicher – jederzeit nehmen oder weiter drücken</div>
   <div id="bLadder"></div>
   <div id="bMsg"></div>
   <button class="cta" id="bPress"><span>Drücken</span></button>
+  <button class="cta" id="bTake"><span>Nehmen</span></button>
   <button class="cta" id="bDone" hidden><span>Weiter</span></button>
 </div>
 
@@ -964,7 +966,9 @@ const A=7; // Stufe „Ausspielung“ (man bleibt dort nie stehen)
 // VAL[A]=480 ist der Durchschnitt der Ausspielung → 2,40 → Ausspielung = 50 %
 const VAL=[0,10,15,30,60,120,240,480,400,800,1200,2000,3200,5200,8400,14000],TOPK=VAL.length-1;
 const ODDS_AUS=[[8,55],[9,22],[10,11],[11,6],[12,3.5],[13,1.6],[14,.7],[15,.2]]; // nie 0: mindestens 4,00, je höher desto seltener
-const BONUS=[10000,14000,18000,22000,26000,30000],P_BONUS=.8; // 100 sicher, pro Druck 80 % hoch
+const BONUS=[10000,14000,18000,22000,26000,30000];
+// Bonus: pro Druck eine Stufe hoch oder eine runter (40 hoch/40 runter), bei 100 runter = Ende mit 100; jederzeit nehmen
+const P_BONUS=[.60,.55,.52,.50,.45];
 const SUITS=[['♥',1],['♦',1],['♣',0],['♠',0]],RANKS=['2','3','4','5','6','7','8','9','10','B','D','K','A'];
 function pickW(list){const tot=list.reduce((a,b)=>a+b[1],0);let x=rnd(1e6)/1e6*tot;for(const[k,w]of list){if(x<w)return k;x-=w}return list[list.length-1][0]}
 // Chance hoch: etwas besser als fair (Wert ÷ Wert oben × 1,2, aus 50 % werden 60 %), höchstens 85 % – wird nicht angezeigt
@@ -1008,7 +1012,7 @@ const lad=$('#ladder'),lctl=$('#ladCtl'),lbox=$('#ladBox');
   let h='';for(let k=TOPK;k>=0;k--){const w=k?44+k/TOPK*56:38;
     h+=`<div class="rung${k===A?' aus':''}${k===0?' zero':''}${k===TOPK?' top':''}${k===1?' start':''}" data-k="${k}" style="width:${w.toFixed(1)}%"><span>${k===A?'AUSSPIELUNG':lab(VAL[k])}</span></div>`}
   lad.innerHTML=h;
-  let b='';for(let i=BONUS.length-1;i>=0;i--)b+=`<div class="brung" data-i="${i}" style="width:${(72+i/(BONUS.length-1)*28).toFixed(1)}%">${lab(BONUS[i])}</div>`;
+  let b='';for(let i=BONUS.length-1;i>=0;i--)b+=`<div class="brung" data-i="${i}" style="width:${(72+i/(BONUS.length-1)*28).toFixed(1)}%"><span>${lab(BONUS[i])}</span></div>`;
   $('#bLadder').innerHTML=b;
 })();
 const rung=k=>lad.querySelector(`.rung[data-k="${k}"]`);
@@ -1158,29 +1162,38 @@ let embers=0;
 function bLight(i){wobStop();document.querySelectorAll('.brung').forEach(r=>{r.classList.toggle('lit',+r.dataset.i===i);r.classList.remove('here')})}
 function bRender(){
   const done=LD.b<0;
-  $('#bPress').hidden=done;$('#bDone').hidden=!done;
-  if(!done){wobble('#bLadder .brung','i',LD.b,LD.b+1,0);$('#bPress').querySelector('span').textContent=`DRÜCKEN → ${fmt(BONUS[LD.b+1])} oder 100,00`}
+  $('#bPress').hidden=done;$('#bTake').hidden=done;$('#bDone').hidden=!done;
+  if(!done){const dn=LD.b?LD.b-1:0;wobble('#bLadder .brung','i',LD.b,LD.b+1,dn);
+    $('#bPress').querySelector('span').textContent=`DRÜCKEN → ${fmt(BONUS[LD.b+1])} oder ${LD.b?fmt(BONUS[dn]):'Ende'}`;
+    $('#bTake').querySelector('span').textContent=`Nehmen · +${eur(BONUS[LD.b])}`}
 }
 function openBonus(){
   lbusy=true;lrender();light(null);$('#bMsg').textContent='';$('#bonus').classList.add('on');embers=1;whoosh();bRender();
 }
-function bPay(i,big){
+function bPay(i,kind){ // kind: 'top' | 'end' | 'take'
   const v=BONUS[i];LD.bal+=v;LD.b=-1;lsave();bLight(i);
   const r=document.querySelector(`.brung[data-i="${i}"]`).getBoundingClientRect();
-  sparks(r.left+r.width/2,r.top+r.height/2,'#ffd23f',big?70:30);
-  if(big){fanfare();if(navigator.vibrate)navigator.vibrate([40,40,120]);
+  sparks(r.left+r.width/2,r.top+r.height/2,kind==='end'?'#ff9500':'#ffd23f',kind==='top'?70:35);
+  if(kind==='top'){fanfare();if(navigator.vibrate)navigator.vibrate([40,40,120]);
     for(let j=0;j<4;j++)setTimeout(()=>confetti(innerWidth*(.15+.23*j),innerHeight*.35,['#ffd23f','#ff9500','#ff3b30','#fff6c2'],80,TAU,15),j*220)}
+  else if(kind==='take')[784,988,1175].forEach((f,j)=>tone(f,.15,'triangle',.09,j*.07));
   else tone(300,.3,'sawtooth',.04,0,150);
-  $('#bMsg').textContent=(big?'300,00 geschafft! ':'Ende bei 100,00 – ')+'+'+eur(v);bRender();
+  $('#bMsg').textContent=(kind==='top'?'300,00 geschafft! ':kind==='end'?'Ende bei 100,00 – ':'')+'+'+eur(v);bRender();
 }
 let bLock=false;
 $('#bPress').onclick=async()=>{
   if(LD.b<0||bLock)return;
-  if(rf()<P_BONUS){LD.b++;lsave();bLight(LD.b);const r=document.querySelector(`.brung[data-i="${LD.b}"]`).getBoundingClientRect();
-    sparks(r.left+r.width/2,r.top+r.height/2,'#ffd23f',30);tone(700+LD.b*120,.14,'triangle',.1);
-    if(LD.b===BONUS.length-1)bPay(LD.b,true);else{$('#bMsg').textContent=fmt(BONUS[LD.b]);bLock=true;await wait(420);bLock=false;bRender()}}
-  else bPay(0,false);
+  const up=rf()<P_BONUS[LD.b];
+  if(!up&&LD.b===0){bPay(0,'end');return}
+  LD.b+=up?1:-1;lsave();bLight(LD.b);
+  const r=document.querySelector(`.brung[data-i="${LD.b}"]`).getBoundingClientRect();
+  if(up){sparks(r.left+r.width/2,r.top+r.height/2,'#ffd23f',30);tone(700+LD.b*120,.14,'triangle',.1)}
+  else{sparks(r.left+r.width/2,r.top+r.height/2,'#ff9500',16);tone(330,.25,'sawtooth',.04,0,200);if(navigator.vibrate)navigator.vibrate(40)}
+  if(LD.b===BONUS.length-1){bPay(LD.b,'top');return}
+  $('#bMsg').textContent=up?fmt(BONUS[LD.b]):'Runter auf '+fmt(BONUS[LD.b]);
+  bLock=true;await wait(420);bLock=false;bRender();
 };
+$('#bTake').onclick=()=>{if(LD.b<0||bLock)return;bPay(LD.b,'take')};
 $('#bDone').onclick=()=>{$('#bonus').classList.remove('on');embers=0;lbusy=false;lmsg('Bonus ausgezahlt!','#ffd23f');lrender();lstats(true)};
 function emberFx(){
   if(!embers)return;
