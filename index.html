@@ -263,6 +263,12 @@ h1.swap{animation:swapIn .45s var(--ease)}
 .lbtn.take.half{grid-column:auto}
 .lost{text-align:center;font:900 38px var(--round);color:#ff4d6d;text-shadow:0 0 24px rgba(255,77,109,.5);animation:namePop .6s var(--spring)}
 .lostsub{text-align:center;color:var(--muted);font-size:14px;margin:2px 0 14px}
+.stakes{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.stakes span{font:800 11px var(--round);letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.stk{flex:1;padding:9px 0;border-radius:12px;font:900 15px var(--round);color:#ffd77a;background:linear-gradient(180deg,#2a1c0b,#120c05);border:2px solid #8a5a12;transition:transform .2s var(--spring)}
+.stk.on{color:#2b1600;background:linear-gradient(180deg,#fff6c2,#ffd23f 45%,#f5a400);border-color:#fff6cc;box-shadow:0 0 14px rgba(255,200,40,.6)}
+.stk:disabled{opacity:.3}
+.stk:active{transform:scale(.92)}
 /* Bonusleiter */
 #bonus{position:fixed;inset:0;z-index:42;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;
   background:radial-gradient(90% 60% at 50% 55%,rgba(255,70,0,.28),transparent 70%),rgba(4,5,10,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
@@ -401,16 +407,13 @@ nav button.on svg{transform:scale(1.12) rotate(-6deg)}
         <div id="ladMsg"></div>
         <div id="ladCtl"></div>
         <details class="rules"><summary>So läuft die Leiter ›</summary>
-          <p>Spielgeld, kein echtes Geld: du hast 10,00 €. Ein Start kostet 0,10 € – du stehst bei 10. Das Licht springt ständig zwischen der nächsten Stufe und 0. Drückst du, geht es sofort hoch oder auf 0. Sind die 10,00 € weg: „Neu spielen“.</p>
-          <h4>Chance pro Druck</h4><table id="oddsStart"></table>
+          <p>Spielgeld, kein echtes Geld: du hast 10,00 €. Wähle deinen Einsatz (10 bis 120) – du startest genau auf dieser Stufe. Das Licht springt ständig zwischen der nächsten Stufe und 0. Drückst du, geht es sofort hoch oder auf 0. Sind die 10,00 € weg: „Neu spielen“.</p>
           <ul>
-            <li><b>Ausspielung</b>: Von 2,40 geht es per Risiko auf „Ausspielung“. Dort läuft das Licht kurz über die oberen Stufen und bleibt stehen – oder auf 0.</li>
+            <li><b>Ausspielung</b>: Von 240 geht es per Drücken auf „Ausspielung“. Dort läuft das Licht kurz über die oberen Stufen und bleibt stehen – oder auf 0.</li>
             <li><b>Teilen</b>: Der Unterschied zur Stufe darunter kommt sicher aufs Guthaben, du spielst eine Stufe tiefer weiter.</li>
             <li><b>Karte</b>: Dein Gewinn verlässt die Leiter. Rot oder Schwarz? Richtig = doppelt, falsch = 0 (bis 300,00). Gibt es den Betrag auf der Leiter (z. B. 0,30 → 0,60), kannst du dort weiterspielen.</li>
             <li><b>Ganz oben (140,00)</b>: Nehmen – oder Bonusleiter. Dort sind 100,00 sicher, pro Druck geht es eine Stufe hoch. Du endest bei 100,00 oder bei 300,00.</li>
           </ul>
-          <h4>Ausspielung landet auf …</h4><table id="oddsAus"></table>
-          <h4>Bonusleiter</h4><table id="oddsBonus"></table>
         </details>
       </div></div>
     </section>
@@ -951,11 +954,12 @@ const A=7; // Stufe „Ausspielung“ (man bleibt dort nie stehen)
 // VAL[A]=480 ist der Durchschnitt der Ausspielung → 2,40 → Ausspielung = 50 %
 const VAL=[0,10,15,30,60,120,240,480,400,800,1200,2000,3200,5200,8400,14000],TOPK=VAL.length-1;
 const ODDS_AUS=[[0,32],[8,45],[9,13],[10,5.5],[11,2.6],[12,1.3],[13,.45],[14,.12],[15,.03]]; // Ø 4,81 €
-const BONUS=[10000,14000,18000,22000,26000,30000],P_BONUS=Math.pow(.2,1/5); // 100 sicher, 300 mit 20 %
+const BONUS=[10000,14000,18000,22000,26000,30000],P_BONUS=.8; // 100 sicher, pro Druck 80 % hoch
 const SUITS=[['♥',1],['♦',1],['♣',0],['♠',0]],RANKS=['2','3','4','5','6','7','8','9','10','B','D','K','A'];
 function pickW(list){const tot=list.reduce((a,b)=>a+b[1],0);let x=rnd(1e6)/1e6*tot;for(const[k,w]of list){if(x<w)return k;x-=w}return list[list.length-1][0]}
-// Chance hoch: fair (Wert ÷ Wert oben), nur der erste Schritt 10 → 15 hat 4 % Vorteil für die Bank
-const pUp=k=>k===1?.64:VAL[k]/VAL[k+1];
+// Chance hoch: etwas besser als fair (Wert ÷ Wert oben × 1,2, aus 50 % werden 60 %), höchstens 85 % – wird nicht angezeigt
+const pUp=k=>Math.min(.85,VAL[k]/VAL[k+1]*1.2);
+const STAKES=[1,2,3,4,5]; // Einsatz = Startstufe: 10, 15, 30, 60, 120
 const prevK=k=>k-1===A?A-1:k-1;
 const fmt=c=>(c/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const eur=c=>fmt(c)+' €';
@@ -965,11 +969,12 @@ const pct=p=>String(Math.round(p*1000)/10).replace('.',',')+' %';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const ladIdx=c=>{const i=VAL.indexOf(c);return i>0&&i!==A?i:-1};
 
-let LD={v:4,bal:START,k:0,amt:0,b:-1};
+let LD={v:4,bal:START,k:0,amt:0,b:-1,sk:1};
 try{const s=JSON.parse(localStorage.getItem(LKEY));if(s&&s.v===4){
   const b=Math.floor(+s.bal);LD.bal=isFinite(b)&&b>=0?b:START;
   LD.k=clamp(Math.floor(+s.k)||0,0,TOPK);if(LD.k===A)LD.k=0;
   LD.amt=clamp(Math.floor(+s.amt)||0,0,CARD_MAX);LD.b=clamp(Math.floor(+s.b),-1,BONUS.length-1);if(!isFinite(LD.b))LD.b=-1;
+  LD.sk=STAKES.includes(+s.sk)?+s.sk:1;
 }}catch(e){}
 const lsave=()=>{try{localStorage.setItem(LKEY,JSON.stringify(LD))}catch(e){}};
 let lbusy=false,lnext=null,lhist=[];
@@ -981,10 +986,6 @@ const lad=$('#ladder'),lctl=$('#ladCtl'),lbox=$('#ladBox');
   lad.innerHTML=h;
   let b='';for(let i=BONUS.length-1;i>=0;i--)b+=`<div class="brung" data-i="${i}" style="width:${(72+i/(BONUS.length-1)*28).toFixed(1)}%">${lab(BONUS[i])}</div>`;
   $('#bLadder').innerHTML=b;
-  let t='';for(let k=1;k<TOPK;k++){if(k===A)continue;t+=`<tr><td>${fmt(VAL[k])} → ${k+1===A?'Ausspielung':fmt(VAL[k+1])}</td><td>${pct(pUp(k))}</td></tr>`}
-  $('#oddsStart').innerHTML=t;
-  $('#oddsAus').innerHTML=ODDS_AUS.map(([k,p])=>`<tr><td>${k?fmt(VAL[k]):'0 (nichts)'}</td><td>${String(p).replace('.',',')} %</td></tr>`).join('');
-  $('#oddsBonus').innerHTML=`<tr><td>pro Stufe hoch</td><td>${pct(P_BONUS)}</td></tr><tr><td>bis 300,00 durchkommen</td><td>20 %</td></tr>`;
 })();
 const rung=k=>lad.querySelector(`.rung[data-k="${k}"]`);
 function light(k,cur){wobStop();lad.querySelectorAll('.rung').forEach(r=>{const on=+r.dataset.k===k;r.classList.toggle('lit',on);r.classList.toggle('cur',on&&!!cur);r.classList.remove('here')})}
@@ -1015,6 +1016,7 @@ const cardHTML=(c,down)=>`<div class="pcard${down?' down':''}"><div class="in"><
 function lrender(){
   lstats();
   if(!lbusy){if(LD.k&&LD.k<TOPK&&!LD.amt)ladWobble();else light(LD.amt?null:(LD.k||null),true)}
+  if(!lbusy&&!LD.k&&!LD.amt&&LD.b<0&&LD.bal>=STAKE)rung(LD.sk).classList.add('here');
   let h='';const dis=lbusy?' disabled':'';
   if(LD.amt){
     const can=LD.amt*2<=CARD_MAX,li=ladIdx(LD.amt);
@@ -1028,7 +1030,9 @@ function lrender(){
         <button class="lbtn take${li>0?' half':''}" data-a="take"${dis}>Nehmen · +${eur(LD.amt)}</button></div>`;
   }else if(!LD.k){
     if(LD.bal<STAKE)h=`<div class="lost">Verloren</div><div class="lostsub">Die 10,00 € sind weg.</div><button class="cta" id="lRefill"><span>Neu spielen · 10,00 € laden</span></button>`;
-    else h=`<button class="cta" id="lPlay"${dis}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v20M17 2v20M7 7h10M7 12h10M7 17h10"/></svg><span>Start · 0,10 € setzen</span></button>`;
+    else{if(VAL[LD.sk]>LD.bal)LD.sk=STAKES.filter(x=>VAL[x]<=LD.bal).pop()||1;
+      h=`<div class="stakes"><span>Einsatz</span>${STAKES.map(x=>`<button class="stk${x===LD.sk?' on':''}" data-sk="${x}"${VAL[x]>LD.bal?' disabled':''}>${VAL[x]}</button>`).join('')}</div>
+      <button class="cta" id="lPlay"${dis}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v20M17 2v20M7 7h10M7 12h10M7 17h10"/></svg><span>Start · ${eur(VAL[LD.sk])} setzen</span></button>`}
   }else if(LD.k===TOPK){
     h=`<div class="lgrid two">
       <button class="lbtn fire" data-a="bonus"${dis}>🔥 Bonusleiter<small>100,00 sicher · bis 300,00</small></button>
@@ -1036,13 +1040,14 @@ function lrender(){
   }else{
     const k=LD.k,p=prevK(k);
     h=`<div class="lgrid">
-      <button class="lbtn hot press" data-a="risk"${dis}>DRÜCKEN<small>${k+1===A?'Ausspielung':fmt(VAL[k+1])} oder 0 · ${pct(pUp(k))}</small></button>
+      <button class="lbtn hot press" data-a="risk"${dis}>DRÜCKEN<small>${k+1===A?'Ausspielung':lab(VAL[k+1]).replace(/<[^>]+>/g,m=>m==='<small>'?',':'')} oder 0</small></button>
       <button class="lbtn" data-a="split"${dis||(k<2?' disabled':'')}>Teilen<small>${k<2?'ab 0,15':'+'+fmt(VAL[k]-VAL[p])+' sicher'}</small></button>
       <button class="lbtn" data-a="card"${dis}>Karte<small>Rot / Schwarz</small></button>
       <button class="lbtn takes" data-a="take"${dis}>Nehmen<small>+${fmt(VAL[k])}</small></button></div>`;
   }
   lctl.innerHTML=h;
   const p=$('#lPlay');if(p)p.onclick=lstart;
+  lctl.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{LD.sk=+b.dataset.sk;lsave();blip(500+LD.sk*80,.05);lrender()});
   const r=$('#lRefill');if(r)r.onclick=()=>{LD.bal=START;lsave();lmsg('10,00 € geladen – viel Glück!','#4ade80');blip(700,.06);lrender();lstats(true)};
   lctl.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>lact(b.dataset.a));
 }
@@ -1067,8 +1072,9 @@ function lose(){
 // kurz zeigen, wo es gelandet ist, dann wieder hin und her
 async function settle(){lbusy=true;lrender();await wait(420);lbusy=false;lrender()}
 function lstart(){
-  if(lbusy||LD.k||LD.amt||LD.bal<STAKE||LD.b>=0)return;
-  LD.bal-=STAKE;LD.k=1;lsave();blip(520,.06);lmsg('Bei 10 – drücken!','#ffd23f');lrender();
+  const st=VAL[LD.sk];
+  if(lbusy||LD.k||LD.amt||LD.bal<st||LD.b>=0)return;
+  LD.bal-=st;LD.k=LD.sk;lsave();blip(520,.06);lmsg('Bei '+VAL[LD.k]+' – drücken!','#ffd23f');lrender();
 }
 async function lact(a){
   if(lbusy)return;
