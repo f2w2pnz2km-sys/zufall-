@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zufall">
+<meta name="theme-color" content="#0b0d14">
+<title>Zufall</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+:root{
+  --bg:#0b0d14;--card:#151925;--card2:#1c2130;--line:#262c3d;--text:#eef1f8;--muted:#8a93a8;--acc:#7c5cff;
+  --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+header{padding:calc(var(--st) + 10px) 18px 8px;display:flex;align-items:baseline;justify-content:space-between}
+header h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px}
+header span{color:var(--muted);font-size:13px}
+.page{flex:1;min-height:0;display:none;position:relative}
+.page.on{display:flex;flex-direction:column}
+
+/* Chooser */
+#chooserBox{flex:1;margin:4px 12px 12px;border-radius:26px;background:radial-gradient(120% 80% at 50% 40%,#1a1f30 0%,#10131d 70%);
+  border:1.5px solid var(--line);position:relative;overflow:hidden;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:border-color .3s}
+#chooserBox canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#chooserHint{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;pointer-events:none;padding:0 30px;transition:opacity .25s}
+#chooserHint .big{font-size:22px;font-weight:700;margin-bottom:6px}
+#chooserHint .small{color:var(--muted);font-size:14px;line-height:1.4}
+#chooserHint .hand{font-size:54px;margin-bottom:10px;opacity:.9}
+
+/* Glücksrad */
+#wheelScroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 20px;overscroll-behavior:contain}
+#wheelWrap{position:relative;width:100%;max-width:420px;margin:6px auto 0;aspect-ratio:1}
+#wheel{width:100%;height:100%;display:block}
+#pointer{position:absolute;left:50%;top:-4px;transform:translateX(-50%);width:0;height:0;
+  border-left:15px solid transparent;border-right:15px solid transparent;border-top:30px solid #fff;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));z-index:2}
+#hub{position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:#0f121b;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;letter-spacing:.5px;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#spinBtn{display:block;width:100%;max-width:420px;margin:16px auto 0;padding:15px;border-radius:16px;background:var(--acc);font-weight:700;font-size:18px}
+#spinBtn:disabled{opacity:.45}
+.sec{max-width:420px;margin:22px auto 0}
+.sec h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:0 4px 8px;display:flex;justify-content:space-between;align-items:center}
+.sec h2 button{color:var(--acc);font-size:13px;text-transform:none;letter-spacing:0;font-weight:600}
+#names{width:100%;min-height:150px;resize:vertical;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;
+  padding:12px 14px;font:16px/1.55 inherit;font-family:inherit;outline:none}
+#names:focus{border-color:var(--acc)}
+.note{color:var(--muted);font-size:13px;margin:8px 4px 0;line-height:1.4}
+#outList{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:14px;color:var(--muted)}
+.chip b{color:var(--text);font-weight:600;margin-left:4px}
+
+/* Ergebnis */
+#res{position:fixed;inset:0;background:rgba(5,6,10,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:50;padding:24px}
+#res.on{display:flex}
+#resCard{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px 20px 18px;width:100%;max-width:360px;text-align:center;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+#resCard .lbl{color:var(--muted);font-size:14px}
+#resName{font-size:34px;font-weight:800;margin:6px 0 20px;word-break:break-word}
+#resCard .btns{display:flex;gap:10px}
+#resCard .btns button{flex:1;padding:14px 8px;border-radius:14px;font-weight:700;font-size:16px}
+#keepBtn{background:var(--card2);border:1px solid var(--line)}
+#kickBtn{background:#e5484d}
+
+/* Leiste */
+nav{display:flex;background:rgba(14,16,24,.96);border-top:1px solid var(--line);padding:6px 0 calc(var(--sb) + 4px)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;color:var(--muted);font-size:11px;font-weight:600}
+nav button svg{width:25px;height:25px}
+nav button.on{color:var(--text)}
+nav button.on svg{color:var(--acc)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1 id="title">Chooser</h1><span id="sub">Finger auflegen</span></header>
+
+  <section class="page on" id="p-chooser">
+    <div id="chooserBox">
+      <canvas id="cv"></canvas>
+      <div id="chooserHint">
+        <div class="hand">☝️</div>
+        <div class="big">Finger auflegen</div>
+        <div class="small">Bis zu 10 Finger aufs Feld legen und liegen lassen.<br>Nach 3,5 Sekunden wird einer ausgewählt.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="p-wheel">
+    <div id="wheelScroll">
+      <div id="wheelWrap">
+        <div id="pointer"></div>
+        <canvas id="wheel"></canvas>
+        <div id="hub">DREH</div>
+      </div>
+      <button id="spinBtn">Drehen</button>
+      <div class="sec">
+        <h2>Felder <span id="cnt"></span></h2>
+        <textarea id="names" placeholder="Pro Zeile ein Feld, z. B.&#10;Lukas&#10;Tim&#10;Jürgen" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="sentences"></textarea>
+        <div class="note">Pro Zeile ein Feld auf dem Glücksrad.</div>
+      </div>
+      <div class="sec" id="outSec" style="display:none">
+        <h2>Rausgeworfen <button id="backAll">Alle wieder rein</button></h2>
+        <div id="outList"></div>
+      </div>
+    </div>
+  </section>
+
+  <nav>
+    <button class="on" data-p="chooser">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 10V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M15 10.5V6.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.6a6 6 0 0 1-4.6-2.2L3.4 15.9a1.6 1.6 0 0 1 2.3-2.2L9 16V8.5a1.5 1.5 0 0 1 3 0"/></svg>
+      Chooser</button>
+    <button data-p="wheel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7M12 14v7M3 12h7M14 12h7M5.6 5.6l5 5M13.4 13.4l5 5M18.4 5.6l-5 5M10.6 13.4l-5 5"/></svg>
+      Glücksrad</button>
+  </nav>
+</div>
+
+<div id="res"><div id="resCard">
+  <div class="lbl">Gewonnen hat</div>
+  <div id="resName"></div>
+  <div class="btns"><button id="keepBtn">Drin lassen</button><button id="kickBtn">Rausschmeißen</button></div>
+</div></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const COLORS=['#ff5c7a','#4cc9f0','#ffd166','#7c5cff','#06d6a0','#ff8c42','#f72585','#3a86ff','#b5e48c','#e0aaff'];
+// Echter Zufall (Krypto), falls verfügbar
+function rnd(n){
+  if(window.crypto&&crypto.getRandomValues){const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n}
+  return Math.floor(Math.random()*n);
+}
+function rndFloat(){return rnd(1e6)/1e6}
+
+/* ---------- Leiste ---------- */
+const TITLES={chooser:['Chooser','Finger auflegen'],wheel:['Glücksrad','Drehen und gewinnen']};
+let page='chooser';
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.p)));
+function show(p){
+  page=p;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));
+  $('#title').textContent=TITLES[p][0];$('#sub').textContent=TITLES[p][1];
+  if(p==='chooser')sizeCv();else drawWheel();
+  try{localStorage.setItem('zufall-v1-tab',p)}catch(e){}
+}
+
+/* ---------- Chooser ---------- */
+const box=$('#chooserBox'),cv=$('#cv'),ctx=cv.getContext('2d'),hint=$('#chooserHint');
+const WAIT=3500,MAX=10;
+let fingers=new Map(); // id -> {x,y,c,born}
+let phase='wait',changed=0,winner=null,doneAt=0,emptyAt=0,W=0,H=0,dpr=1;
+function sizeCv(){
+  const r=box.getBoundingClientRect();dpr=window.devicePixelRatio||1;W=r.width;H=r.height;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+}
+function freeColor(){
+  const used=new Set([...fingers.values()].map(f=>f.c));
+  const free=COLORS.filter(c=>!used.has(c));return free.length?free[rnd(free.length)]:COLORS[rnd(COLORS.length)];
+}
+function pos(t){const r=box.getBoundingClientRect();return{x:t.clientX-r.left,y:t.clientY-r.top}}
+function tStart(e){
+  e.preventDefault();
+  if(phase==='done')return;
+  for(const t of e.changedTouches){
+    if(fingers.size>=MAX)break;
+    const p=pos(t);fingers.set(t.identifier,{x:p.x,y:p.y,c:freeColor(),born:performance.now()});
+  }
+  changed=performance.now();phase=fingers.size?'count':'wait';
+}
+function tMove(e){
+  e.preventDefault();
+  for(const t of e.changedTouches){const f=fingers.get(t.identifier);if(f){const p=pos(t);f.x=p.x;f.y=p.y}}
+}
+function tEnd(e){
+  e.preventDefault();
+  for(const t of e.changedTouches){
+    if(phase==='done'){const f=fingers.get(t.identifier);if(f)f.gone=true}
+    else fingers.delete(t.identifier);
+  }
+  if(phase!=='done'){changed=performance.now();phase=fingers.size?'count':'wait'}
+  else if([...fingers.values()].every(f=>f.gone))emptyAt=performance.now();
+}
+box.addEventListener('touchstart',tStart,{passive:false});
+box.addEventListener('touchmove',tMove,{passive:false});
+box.addEventListener('touchend',tEnd,{passive:false});
+box.addEventListener('touchcancel',tEnd,{passive:false});
+// Maus (zum Testen am Computer): ein Finger
+let mouseDown=false;
+box.addEventListener('mousedown',e=>{mouseDown=true;tStart({preventDefault(){},changedTouches:[{identifier:'m',clientX:e.clientX,clientY:e.clientY}]})});
+window.addEventListener('mousemove',e=>{if(mouseDown)tMove({preventDefault(){},changedTouches:[{identifier:'m',clientX:e.clientX,clientY:e.clientY}]})});
+window.addEventListener('mouseup',e=>{if(mouseDown){mouseDown=false;tEnd({preventDefault(){},changedTouches:[{identifier:'m',clientX:e.clientX,clientY:e.clientY}]})}});
+
+function pick(){
+  const ids=[...fingers.keys()];
+  winner=ids[rnd(ids.length)];phase='done';doneAt=performance.now();emptyAt=0;
+  if(navigator.vibrate)navigator.vibrate(60);
+}
+function reset(){fingers.clear();phase='wait';winner=null;emptyAt=0}
+
+function frame(now){
+  requestAnimationFrame(frame);
+  if(page!=='chooser')return;
+  if(!W)sizeCv();
+  if(phase==='count'&&fingers.size&&now-changed>=WAIT)pick();
+  if(phase==='done'&&emptyAt&&now-emptyAt>900)reset();
+  hint.style.opacity=fingers.size?0:1;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  const prog=phase==='count'?Math.min(1,(now-changed)/WAIT):0;
+
+  if(phase==='done'){
+    const w=fingers.get(winner);
+    const t=Math.min(1,(now-doneAt)/700),e=1-Math.pow(1-t,3);
+    // Hintergrund in Gewinnerfarbe
+    ctx.globalAlpha=.22*e;ctx.fillStyle=w.c;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
+    // andere Finger verblassen
+    for(const [id,f] of fingers){if(id===winner)continue;ctx.globalAlpha=Math.max(0,1-e)*.9;dot(f,46,now,0);ctx.globalAlpha=1}
+    // Gewinner: wachsender Ring + Puls
+    const big=46+40*e+Math.sin(now/180)*4;
+    ctx.beginPath();ctx.arc(w.x,w.y,big+18,0,Math.PI*2);ctx.strokeStyle=w.c;ctx.lineWidth=6;ctx.globalAlpha=.55;ctx.stroke();ctx.globalAlpha=1;
+    const ring=(now-doneAt)%1400/1400;
+    ctx.beginPath();ctx.arc(w.x,w.y,big+18+ring*90,0,Math.PI*2);ctx.lineWidth=3;ctx.globalAlpha=(1-ring)*.6;ctx.stroke();ctx.globalAlpha=1;
+    ctx.beginPath();ctx.arc(w.x,w.y,big,0,Math.PI*2);ctx.fillStyle=w.c;ctx.shadowColor=w.c;ctx.shadowBlur=40;ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle='#fff';ctx.font='800 22px -apple-system,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    const ty=w.y-big-46<20?w.y+big+46:w.y-big-46;
+    ctx.globalAlpha=e;ctx.fillText('Du bist dran!',w.x,ty);ctx.globalAlpha=1;
+    box.style.borderColor=w.c;
+  }else{
+    box.style.borderColor='';
+    for(const f of fingers.values())dot(f,46,now,prog);
+  }
+}
+function dot(f,r,now,prog){
+  const grow=Math.min(1,(now-f.born)/250),rr=r*(.4+.6*grow)+Math.sin(now/220+f.born)*2.5;
+  ctx.beginPath();ctx.arc(f.x,f.y,rr,0,Math.PI*2);ctx.fillStyle=f.c;ctx.shadowColor=f.c;ctx.shadowBlur=24;ctx.fill();ctx.shadowBlur=0;
+  // Fortschrittsring (Countdown)
+  ctx.beginPath();ctx.arc(f.x,f.y,rr+12,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=5;ctx.stroke();
+  if(prog>0){ctx.beginPath();ctx.arc(f.x,f.y,rr+12,-Math.PI/2,-Math.PI/2+prog*Math.PI*2);ctx.strokeStyle=f.c;ctx.lineWidth=5;ctx.lineCap='round';ctx.stroke()}
+}
+window.addEventListener('resize',()=>{sizeCv();drawWheel()});
+requestAnimationFrame(frame);
+
+/* ---------- Glücksrad ---------- */
+const KEY='zufall-v1-rad';
+const wc=$('#wheel'),wx=wc.getContext('2d'),ta=$('#names');
+let st={text:'Lukas\nTim\nJürgen',out:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s.text==='string')st={text:s.text,out:Array.isArray(s.out)?s.out:[]}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function items(){return st.text.split('\n').map(s=>s.trim()).filter(Boolean)}
+ta.value=st.text;
+ta.addEventListener('input',()=>{st.text=ta.value;save();drawWheel();upd()});
+let rot=0,spinning=false;
+
+function drawWheel(){
+  const r=wc.getBoundingClientRect();if(!r.width)return;
+  const d=window.devicePixelRatio||1,S=r.width;
+  if(wc.width!==Math.round(S*d)){wc.width=Math.round(S*d);wc.height=Math.round(S*d)}
+  wx.setTransform(d,0,0,d,0,0);wx.clearRect(0,0,S,S);
+  const cx=S/2,cy=S/2,R=S/2-6,list=items(),n=list.length;
+  // Rand
+  wx.beginPath();wx.arc(cx,cy,R+4,0,Math.PI*2);wx.fillStyle='#fff';wx.fill();
+  if(!n){wx.beginPath();wx.arc(cx,cy,R,0,Math.PI*2);wx.fillStyle='#1c2130';wx.fill();
+    wx.fillStyle='#8a93a8';wx.font='600 15px -apple-system,system-ui,sans-serif';wx.textAlign='center';wx.fillText('Unten Namen eintragen',cx,cy+R*.45);return}
+  const seg=Math.PI*2/n;
+  for(let i=0;i<n;i++){
+    const a0=rot+i*seg,a1=a0+seg;
+    wx.beginPath();wx.moveTo(cx,cy);wx.arc(cx,cy,R,a0,a1);wx.closePath();
+    let c=COLORS[i%COLORS.length];if(n>1&&i===n-1&&i%COLORS.length===0)c=COLORS[4];
+    wx.fillStyle=c;wx.fill();
+    if(n>1){wx.strokeStyle='rgba(0,0,0,.25)';wx.lineWidth=1.5;wx.stroke()}
+    // Text
+    wx.save();wx.translate(cx,cy);wx.rotate(a0+seg/2);
+    const fs=Math.max(12,Math.min(24,S/16,seg*R*.42));
+    wx.font='700 '+fs+'px -apple-system,system-ui,sans-serif';wx.textAlign='right';wx.textBaseline='middle';
+    let t=list[i];const maxW=R*.66;
+    while(wx.measureText(t).width>maxW&&t.length>1)t=t.slice(0,-1);
+    if(t!==list[i])t=t.slice(0,-1)+'…';
+    wx.fillStyle='rgba(0,0,0,.78)';wx.fillText(t,R-16,1);
+    wx.restore();
+  }
+}
+function upd(){
+  const n=items().length;
+  $('#cnt').textContent=n?n+(n===1?' Feld':' Felder'):'';
+  $('#spinBtn').disabled=spinning||n<2;
+  $('#spinBtn').textContent=n<2?'Mindestens 2 Felder eintragen':'Drehen';
+  $('#outSec').style.display=st.out.length?'':'none';
+  $('#outList').innerHTML='';
+  st.out.forEach(x=>{const s=document.createElement('span');s.className='chip';s.textContent='✕';const b=document.createElement('b');b.textContent=x;s.appendChild(b);$('#outList').appendChild(s)});
+}
+function spin(){
+  const list=items(),n=list.length;if(spinning||n<2)return;
+  ta.blur();spinning=true;upd();
+  const win=rnd(n),seg=Math.PI*2/n;
+  const c=(win+.15+.7*rndFloat())*seg;           // Stelle im Gewinnerfeld
+  const target=-Math.PI/2-c;                      // diese Stelle soll oben unter dem Zeiger landen
+  let delta=((target-rot)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+  delta+=Math.PI*2*(5+rnd(3));
+  const from=rot,dur=5200+rnd(1200),t0=performance.now();
+  let lastSeg=null;
+  (function step(now){
+    const t=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-t,4);
+    rot=from+delta*e;drawWheel();
+    const s=Math.floor((((-Math.PI/2-rot)%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/seg);
+    if(s!==lastSeg){lastSeg=s;if(navigator.vibrate)navigator.vibrate(4)}
+    if(t<1)requestAnimationFrame(step);
+    else{rot=((rot%(Math.PI*2))+Math.PI*2)%(Math.PI*2);spinning=false;upd();result(win,list[win])}
+  })(t0);
+}
+let lastWin=null;
+function result(i,name){lastWin={i,name};$('#resName').textContent=name;$('#res').classList.add('on')}
+$('#keepBtn').onclick=()=>{$('#res').classList.remove('on')};
+$('#kickBtn').onclick=()=>{
+  $('#res').classList.remove('on');if(!lastWin)return;
+  // genau diese Zeile entfernen (die i-te nicht-leere Zeile)
+  const lines=st.text.split('\n');let k=-1;
+  for(let j=0;j<lines.length;j++){if(lines[j].trim()){k++;if(k===lastWin.i){lines.splice(j,1);break}}}
+  st.text=lines.join('\n');st.out.push(lastWin.name);ta.value=st.text;save();drawWheel();upd();
+};
+$('#backAll').onclick=()=>{
+  const cur=st.text.replace(/\s+$/,'');st.text=(cur?cur+'\n':'')+st.out.join('\n');st.out=[];ta.value=st.text;save();drawWheel();upd();
+};
+$('#spinBtn').onclick=spin;$('#hub').onclick=spin;wc.addEventListener('click',spin);
+
+/* ---------- Start ---------- */
+let startTab='chooser';try{startTab=localStorage.getItem('zufall-v1-tab')||'chooser'}catch(e){}
+show(TITLES[startTab]?startTab:'chooser');upd();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
