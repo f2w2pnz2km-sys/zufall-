@@ -968,7 +968,9 @@ const BONUS=[10000,14000,18000,22000,26000,30000],P_BONUS=.8; // 100 sicher, pro
 const SUITS=[['♥',1],['♦',1],['♣',0],['♠',0]],RANKS=['2','3','4','5','6','7','8','9','10','B','D','K','A'];
 function pickW(list){const tot=list.reduce((a,b)=>a+b[1],0);let x=rnd(1e6)/1e6*tot;for(const[k,w]of list){if(x<w)return k;x-=w}return list[list.length-1][0]}
 // Chance hoch: etwas besser als fair (Wert ÷ Wert oben × 1,2, aus 50 % werden 60 %), höchstens 85 % – wird nicht angezeigt
-const pUp=k=>k>A?.6:Math.min(.85,VAL[k]/VAL[k+1]*1.2);
+// Oben (ab 4,00) wird es mit jeder Stufe schwerer: 4→8 60 %, … 84→140 45 %
+const P_TOP={8:.60,9:.57,10:.55,11:.52,12:.50,13:.48,14:.45};
+const pUp=k=>k>A?P_TOP[k]:Math.min(.85,VAL[k]/VAL[k+1]*1.2);
 // Wohin es beim Verlieren geht: unten (bis 240) auf 0 („×2 oder 0“).
 // Oben (ab 4,00) gleicher Abstand nach unten wie nach oben: 20 → 32 oder 8.
 // Gibt es den Betrag nicht, die nächste Stufe darüber (84 → 140 oder 32) – nie schlechter.
