@@ -18,7 +18,7 @@
   --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);
   --round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   --ease:cubic-bezier(.2,.9,.25,1);
-  --navpb:max(calc(var(--sb) - 10px),6px);--navh:calc(64px + var(--navpb));--spring:cubic-bezier(.3,1.5,.5,1);
+  --navb:max(calc(var(--sb) - 8px),8px);--navh:calc(58px + var(--navb));--spring:cubic-bezier(.3,1.5,.5,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);overflow:hidden;overscroll-behavior:none;
@@ -175,6 +175,67 @@ h1.swap{animation:swapIn .45s var(--ease)}
 #keepBtn{background:var(--card2);border:1px solid var(--line2)}
 #kickBtn{background:linear-gradient(135deg,#ff4d6d,#ff8a5b);box-shadow:0 10px 26px rgba(255,77,109,.35),inset 0 1px 0 rgba(255,255,255,.3)}
 
+/* ---------- Leiter ---------- */
+#ladScroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 16px calc(var(--navh) + 20px);overscroll-behavior:contain}
+.ladwrap{max-width:400px;margin:0 auto}
+.ladtop{display:flex;gap:10px;margin-bottom:12px}
+.stat{flex:1;padding:10px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.stat small{display:block;font:800 11px var(--round);letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+.stat b{display:block;font:900 22px/1.2 var(--round);font-variant-numeric:tabular-nums;margin-top:2px}
+.stat b.bump{animation:bump .5s var(--spring)}
+@keyframes bump{40%{transform:scale(1.15);color:#ffd166}}
+#ladder{position:relative;display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:24px;
+  background:linear-gradient(180deg,#121522 0%,#0b0c13 100%);box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 0 0 1px var(--line2)}
+#ladder::before,#ladder::after{content:"";position:absolute;top:8px;bottom:8px;width:4px;border-radius:2px;
+  background:linear-gradient(180deg,#ffd166,var(--acc) 60%,#3a3f55);opacity:.55}
+#ladder::before{left:5px}#ladder::after{right:5px}
+.rung{--h:150;position:relative;height:clamp(26px,3.4vh,32px);border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;
+  background:hsla(var(--h),70%,50%,.08);border:1px solid hsla(var(--h),70%,60%,.18);font:800 16px var(--round);color:hsla(var(--h),40%,75%,.55);
+  font-variant-numeric:tabular-nums;transition:background .12s,color .12s,box-shadow .12s,transform .2s var(--spring)}
+.rung i{font-style:normal;font:700 11px var(--round);letter-spacing:1px;text-transform:uppercase;opacity:.8}
+.rung.top{font-size:17px}
+.rung.lit{background:linear-gradient(135deg,hsl(var(--h),85%,52%),hsl(calc(var(--h) + 25),90%,62%));color:#fff;border-color:rgba(255,255,255,.5);
+  box-shadow:0 0 22px hsla(var(--h),90%,55%,.65),inset 0 1px 0 rgba(255,255,255,.4);transform:scale(1.03)}
+.rung.cur{animation:curPulse 1.1s ease-in-out infinite}
+@keyframes curPulse{50%{box-shadow:0 0 34px hsla(var(--h),95%,60%,.95),inset 0 1px 0 rgba(255,255,255,.4)}}
+.rung.zero{--h:230}
+.rung.zero.lit{background:linear-gradient(135deg,#3b3f52,#5a5f76)}
+#ladMsg{min-height:22px;text-align:center;font:800 15px var(--round);margin:12px 0 2px;color:var(--acc2)}
+#ladMsg.pop{animation:namePop .5s var(--spring)}
+#ladCtl{margin-top:8px}
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.lbtn{position:relative;padding:14px 8px;border-radius:17px;font:800 16px var(--round);background:var(--card2);border:1px solid var(--line2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:transform .2s var(--spring),opacity .25s}
+.lbtn small{display:block;font:700 11.5px var(--round);color:var(--muted);margin-top:3px}
+.lbtn:active{transform:scale(.94)}
+.lbtn.hot small,.lbtn.take small,.lbtn.red small,.lbtn.black small{color:rgba(255,255,255,.85)}
+.lbtn:disabled{opacity:.35}
+.lbtn.hot{background:linear-gradient(135deg,#ff4d6d,#ff8a5b);border-color:transparent;box-shadow:0 10px 26px rgba(255,77,109,.3),inset 0 1px 0 rgba(255,255,255,.3)}
+.lbtn.take{grid-column:1/-1;background:linear-gradient(135deg,#16a34a,#4ade80);border-color:transparent;box-shadow:0 10px 26px rgba(34,197,94,.3),inset 0 1px 0 rgba(255,255,255,.3)}
+.lbtn.red{background:linear-gradient(135deg,#dc2626,#f87171);border-color:transparent}
+.lbtn.black{background:linear-gradient(135deg,#111318,#3a3f4f);border-color:rgba(255,255,255,.2)}
+.lbtn.back{grid-column:1/-1;padding:11px}
+#ladCtl .cta{margin-top:0}
+.cardrow{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:12px;min-height:104px}
+.pcard{width:70px;height:100px;border-radius:12px;perspective:600px;flex:none}
+.pcard .in{position:relative;width:100%;height:100%;transition:transform .5s var(--ease);transform-style:preserve-3d}
+.pcard.down .in{transform:rotateY(180deg)}
+.pcard .f,.pcard .b{position:absolute;inset:0;border-radius:12px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.pcard .f{background:linear-gradient(180deg,#fff,#e9ebf2);color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font:900 30px/1 var(--round);box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.pcard .f span{font-size:28px;margin-top:4px}
+.pcard .f.r{color:#dc2626}
+.pcard .b{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,var(--acc) 0 6px,var(--acc2) 6px 12px);border:4px solid #fff;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.cardarrow{font:900 22px var(--round);color:var(--muted)}
+.rules{margin-top:20px;border-radius:18px;background:var(--card);border:1px solid var(--line);padding:4px 16px}
+.rules summary{list-style:none;padding:12px 0;font:800 14px var(--round);color:var(--muted);cursor:pointer}
+.rules summary::-webkit-details-marker{display:none}
+.rules p,.rules li{color:#c4c8d6;font-size:13.5px;line-height:1.5}
+.rules ul{padding-left:18px;margin:6px 0 12px}
+.rules table{width:100%;border-collapse:collapse;font:700 13px var(--round);margin:4px 0 12px}
+.rules td{padding:4px 0;border-bottom:1px solid var(--line)}
+.rules td:last-child{text-align:right;color:var(--acc2)}
+
 /* ---------- Einstellungen ---------- */
 #sheet{position:fixed;inset:0;z-index:45;pointer-events:none}
 #sheet .scrim{position:absolute;inset:0;background:rgba(3,4,8,.55);opacity:0;transition:opacity .3s}
@@ -218,16 +279,15 @@ h1.swap{animation:swapIn .45s var(--ease)}
 .done{width:100%;margin-top:14px;padding:16px;border-radius:18px;background:var(--card2);border:1px solid var(--line2);font:800 16px var(--round)}
 
 /* ---------- Leiste ---------- */
-nav{position:absolute;left:6px;right:6px;bottom:6px;z-index:5;display:flex;padding:6px 6px var(--navpb);
-  border-radius:26px 26px max(26px,calc(var(--sb) + 14px)) max(26px,calc(var(--sb) + 14px));
+nav{position:absolute;left:10px;right:10px;bottom:var(--navb);z-index:5;display:flex;padding:6px;border-radius:24px;
   background:rgba(18,20,30,.72);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);
   border:1px solid var(--line2);box-shadow:0 14px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)}
-#navPill{position:absolute;top:6px;height:46px;left:6px;width:calc(50% - 6px);border-radius:20px;
+#navPill{position:absolute;top:6px;height:46px;left:6px;width:calc((100% - 12px) / 3);border-radius:18px;
   background:linear-gradient(135deg,var(--acc),var(--acc2) 160%);box-shadow:0 8px 22px var(--accA),inset 0 1px 0 rgba(255,255,255,.3);
   transition:transform .5s var(--spring)}
-nav button{position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0;
-  color:var(--muted);font:800 14.5px var(--round);transition:color .35s}
-nav button svg{width:22px;height:22px;transition:transform .45s var(--spring)}
+nav button{position:relative;z-index:1;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;height:46px;padding:0;
+  color:var(--muted);font:800 13.5px var(--round);transition:color .35s}
+nav button svg{width:20px;height:20px;flex:none;transition:transform .45s var(--spring)}
 nav button.on{color:#fff}
 nav button.on svg{transform:scale(1.12) rotate(-6deg)}
 
@@ -285,6 +345,30 @@ nav button.on svg{transform:scale(1.12) rotate(-6deg)}
         </div>
       </div>
     </section>
+
+    <section class="page" id="p-ladder">
+      <div id="ladScroll"><div class="ladwrap">
+        <div class="ladtop">
+          <div class="stat"><small>Guthaben</small><b id="ladBal">1.000</b></div>
+          <div class="stat"><small>Auf der Leiter</small><b id="ladCur">–</b></div>
+        </div>
+        <div id="ladder"></div>
+        <div id="ladMsg"></div>
+        <div id="ladCtl"></div>
+        <details class="rules"><summary>So läuft die Leiter ›</summary>
+          <p>Spielgeld, kein echtes Geld. Jede Ausspielung kostet 10 Punkte. Ein Licht läuft über die Leiter und bleibt auf einer Stufe stehen.</p>
+          <table id="ladOdds"></table>
+          <ul>
+            <li><b>Risiko</b>: Licht springt zwischen nächster Stufe und 0. 50 : 50 – gewonnen = eine Stufe hoch (doppelt), verloren = 0.</li>
+            <li><b>Teilen</b>: Die Hälfte kommt sicher aufs Guthaben, mit der anderen Hälfte spielst du eine Stufe tiefer weiter.</li>
+            <li><b>Karte</b>: Kommt die nächste Karte höher oder tiefer? Richtig = eine Stufe hoch, falsch = 0, gleich = nochmal. Bei einer 2 ist „Höher“ fast sicher, bei 8 ist es 50 : 50.</li>
+            <li><b>Farbe</b>: Rot oder Schwarz? 50 : 50 – richtig = doppelt, falsch = 0.</li>
+            <li><b>Nehmen</b>: Der Wert der Stufe kommt aufs Guthaben.</li>
+            <li>Ganz oben (5.120) ist der Hauptgewinn – wird automatisch ausgezahlt.</li>
+          </ul>
+        </details>
+      </div></div>
+    </section>
   </div>
 
   <nav>
@@ -295,6 +379,9 @@ nav button.on svg{transform:scale(1.12) rotate(-6deg)}
     <button data-p="wheel">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2.5v7.3M12 14.2v7.3M2.5 12h7.3M14.2 12h7.3M5.3 5.3l5.1 5.1M13.6 13.6l5.1 5.1M18.7 5.3l-5.1 5.1M10.4 13.6l-5.1 5.1"/></svg>
       Glücksrad</button>
+    <button data-p="ladder">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v20M17 2v20M7 6.5h10M7 11h10M7 15.5h10M7 20h10"/></svg>
+      Leiter</button>
   </nav>
 </div>
 
@@ -443,22 +530,23 @@ function drawFx(){
 }
 
 /* ---------- Navigation ---------- */
-const TITLES={chooser:'Chooser',wheel:'Glücksrad'};
+const TITLES={chooser:'Chooser',wheel:'Glücksrad',ladder:'Leiter'};
+const ORDER=['chooser','wheel','ladder'];
 let page='chooser';
-document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.p!==page){show(b.dataset.p);blip(b.dataset.p==='wheel'?740:620,.04)}}));
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.p!==page){show(b.dataset.p);blip([620,740,860][ORDER.indexOf(b.dataset.p)],.04)}}));
 function show(p,instant){
-  const idx=p==='wheel'?1:0;page=p;
+  const idx=ORDER.indexOf(p);page=p;
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
   $('#navPill').style.transform=`translateX(${idx*100}%)`;
-  document.querySelectorAll('.page').forEach(s=>{s.style.setProperty('--dx',(s.id==='p-wheel'?24:-24)+'px');s.classList.toggle('on',s.id==='p-'+p)});
+  document.querySelectorAll('.page').forEach(s=>{s.style.setProperty('--dx',(ORDER.indexOf(s.id.slice(2))>idx?24:-24)+'px');s.classList.toggle('on',s.id==='p-'+p)});
   const h=$('#title');h.textContent=TITLES[p];if(!instant){h.classList.remove('swap');void h.offsetWidth;h.classList.add('swap')}
-  if(p==='chooser')sizeCv();else{WH.discKey='';requestAnimationFrame(gutter)}
+  if(p==='chooser')sizeCv();else if(p==='wheel'){WH.discKey='';requestAnimationFrame(gutter)}
   try{localStorage.setItem('zufall-v1-tab',p)}catch(e){}
 }
 // Wischen über den Kopf wechselt den Bereich
 (function(){let sx=0,sy=0;const h=$('header');
   h.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-  h.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx;if(Math.abs(dx)>60&&Math.abs(t.clientY-sy)<50)show(dx<0?'wheel':'chooser')},{passive:true});
+  h.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx;if(Math.abs(dx)>60&&Math.abs(t.clientY-sy)<50){const i=clamp(ORDER.indexOf(page)+(dx<0?1:-1),0,2);if(ORDER[i]!==page)show(ORDER[i])}},{passive:true});
 })();
 
 /* =================================================================
@@ -799,11 +887,134 @@ function checkNew(){
 }
 $('#spinBtn').onclick=spin;hub.onclick=spin;wc.addEventListener('click',spin);
 
+/* =================================================================
+   LEITER (Spielgeld)
+   ================================================================= */
+const LKEY='zufall-v1-leiter',STAKE=10,START=1000;
+// Stufe 0 = nichts, Stufe k = 10·2^(k-1) → 10 … 5.120
+const VAL=[0,10,20,40,80,160,320,640,1280,2560,5120],TOPK=VAL.length-1;
+// Ausspielung: Chance pro Stufe in Promille (Summe 1000, Rückfluss ≈ 95 %)
+const ODDS=[[0,640],[1,200],[2,85],[3,44],[4,20],[5,8],[6,2.5],[7,.5]];
+const SUITS=[['♥',1],['♦',1],['♣',0],['♠',0]],RANKS=['2','3','4','5','6','7','8','9','10','B','D','K','A'];
+let LD={bal:START,k:0};
+try{const s=JSON.parse(localStorage.getItem(LKEY));if(s&&typeof s==='object'){LD.bal=Math.max(0,Math.floor(+s.bal)||0);LD.k=clamp(Math.floor(+s.k)||0,0,TOPK);if(!isFinite(+s.bal))LD.bal=START}}catch(e){}
+const lsave=()=>{try{localStorage.setItem(LKEY,JSON.stringify(LD))}catch(e){}};
+let lmode='main',lbusy=false,lcard=null,lnext=null,llit=null;
+const fmt=n=>Math.round(n).toLocaleString('de-DE');
+const lad=$('#ladder'),lctl=$('#ladCtl');
+// Leiter aufbauen (oben die höchste Stufe)
+(function(){
+  let h='';for(let k=TOPK;k>=0;k--){const hue=k?Math.round(150-(k-1)*15):230;
+    h+=`<div class="rung${k?'':' zero'}${k===TOPK?' top':''}" data-k="${k}" style="--h:${hue}"><span>${k?fmt(VAL[k]):'0'}</span><i>${k===TOPK?'Hauptgewinn':k?'Stufe '+k:'nichts'}</i></div>`}
+  lad.innerHTML=h;
+  $('#ladOdds').innerHTML='<tr><td>Ausspielung landet auf …</td><td>Chance</td></tr>'+ODDS.map(([k,p])=>`<tr><td>${k?fmt(VAL[k]):'0 (nichts)'}</td><td>${String(p/10).replace('.',',')} %</td></tr>`).join('');
+})();
+const rung=k=>lad.querySelector(`.rung[data-k="${k}"]`);
+function light(k,cur){lad.querySelectorAll('.rung').forEach(r=>{const on=+r.dataset.k===k;r.classList.toggle('lit',on);r.classList.toggle('cur',on&&!!cur)});llit=k}
+function lmsg(t,c){const m=$('#ladMsg');m.textContent=t||'';m.style.color=c||'';m.classList.remove('pop');void m.offsetWidth;if(t)m.classList.add('pop')}
+function lstats(bump){$('#ladBal').textContent=fmt(LD.bal);$('#ladCur').textContent=LD.k?fmt(VAL[LD.k]):'–';if(bump){const b=$('#ladBal');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function cardHTML(c,down){return`<div class="pcard${down?' down':''}"><div class="in"><div class="f${c&&SUITS[c.s][1]?' r':''}">${c?RANKS[c.r]:''}<span>${c?SUITS[c.s][0]:''}</span></div><div class="b"></div></div></div>`}
+const draw=()=>({r:rnd(13),s:rnd(4)});
+
+function lrender(){
+  lstats();
+  if(!lbusy)light(LD.k||null,true);
+  let h='';
+  if(!LD.k){
+    if(LD.bal<STAKE)h=`<button class="cta" id="lRefill"><span>Guthaben auffüllen (${fmt(START)})</span></button>`;
+    else h=`<button class="cta" id="lPlay"${lbusy?' disabled':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v20M17 2v20M7 7h10M7 12h10M7 17h10"/></svg><span>Ausspielung · ${STAKE} Punkte</span></button>`;
+  }else if(lmode==='card'||lmode==='color'){
+    const card=lmode==='card';
+    h=`<div class="cardrow">${card?cardHTML(lcard)+'<div class="cardarrow">→</div>'+cardHTML(lnext,!lnext):cardHTML(lnext,!lnext)}</div>
+      <div class="lgrid">${card
+        ?`<button class="lbtn" data-a="hi"${lbusy||lcard.r===12?' disabled':''}>▲ Höher</button><button class="lbtn" data-a="lo"${lbusy||lcard.r===0?' disabled':''}>▼ Tiefer</button>`
+        :`<button class="lbtn red" data-a="red"${lbusy?' disabled':''}>♥ Rot</button><button class="lbtn black" data-a="black"${lbusy?' disabled':''}>♠ Schwarz</button>`}
+      <button class="lbtn back" data-a="back"${lbusy?' disabled':''}>Zurück</button></div>`;
+  }else{
+    const v=VAL[LD.k],up=fmt(VAL[LD.k+1]);
+    h=`<div class="lgrid">
+      <button class="lbtn hot" data-a="risk"${lbusy?' disabled':''}>Risiko<small>${up} oder 0</small></button>
+      <button class="lbtn" data-a="split"${lbusy||LD.k<2?' disabled':''}>Teilen<small>${LD.k<2?'ab 20':fmt(v/2)+' sicher'}</small></button>
+      <button class="lbtn" data-a="card"${lbusy?' disabled':''}>Karte<small>Höher / Tiefer</small></button>
+      <button class="lbtn" data-a="color"${lbusy?' disabled':''}>Farbe<small>Rot / Schwarz</small></button>
+      <button class="lbtn take" data-a="take"${lbusy?' disabled':''}>Nehmen · +${fmt(v)}</button></div>`;
+  }
+  lctl.innerHTML=h;
+  const p=$('#lPlay');if(p)p.onclick=ausspielung;
+  const rf_=$('#lRefill');if(rf_)rf_.onclick=()=>{LD.bal=START;lsave();lmsg('Guthaben wieder bei '+fmt(START));blip(700,.06);lrender();lstats(true)};
+  lctl.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>lact(b.dataset.a));
+}
+function rungFx(k,col,n){const r=rung(k).getBoundingClientRect();sparks(r.left+r.width/2,r.top+r.height/2,col,n||24)}
+
+// Ausspielung: Licht läuft hoch und runter, wird langsamer, bleibt stehen
+async function ausspielung(){
+  if(lbusy||LD.k||LD.bal<STAKE)return;
+  lbusy=true;LD.bal-=STAKE;lsave();lmsg('');lrender();whoosh();
+  let x=rnd(10000)/10,res=0;for(const[k,p]of ODDS){if(x<p){res=k;break}x-=p}
+  const path=[];let pos=0,dir=1;
+  while(path.length<34||pos!==res){path.push(pos);if(pos+dir>TOPK||pos+dir<0)dir=-dir;pos+=dir;if(path.length>200)break}
+  path.push(res);
+  for(let i=0;i<path.length;i++){const t=i/path.length;light(path[i]);tone(500+path[i]*70,.04,'square',.025);await wait(32+300*t*t*t)}
+  LD.k=res;lsave();lbusy=false;lmode='main';
+  if(res){rungFx(res,'#ffd166',30+res*6);if(res>=5){fanfare();confetti(innerWidth/2,innerHeight*.45,PAL,60+res*15,TAU,13)}else tone(880,.18,'triangle',.1);
+    lmsg(fmt(VAL[res])+' auf der Leiter!','#ffd166');if(navigator.vibrate)navigator.vibrate(30)}
+  else{lmsg('Nichts – nochmal?','var(--muted)');tone(200,.25,'sawtooth',.04,0,110)}
+  lrender();
+}
+// Ergebnis eines Risikos
+async function lresult(win,tie){
+  if(tie){lmsg('Gleich – nochmal!','#ffd166');blip(660,.08);return}
+  if(win){
+    LD.k++;lsave();light(LD.k,true);rungFx(LD.k,'#4ade80',30);tone(660,.12,'triangle',.1);tone(990,.2,'triangle',.1,.1);
+    if(navigator.vibrate)navigator.vibrate(25);
+    if(LD.k===TOPK){
+      const v=VAL[TOPK];LD.bal+=v;LD.k=0;lmode='main';lsave();fanfare();
+      for(let i=0;i<4;i++)setTimeout(()=>confetti(innerWidth*(.2+.2*i),innerHeight*.4,PAL,90,TAU,15),i*250);
+      lmsg('HAUPTGEWINN! +'+fmt(v),'#ffd166');lstats(true);return;
+    }
+    lmsg('Gewonnen! Jetzt '+fmt(VAL[LD.k]),'#4ade80');
+  }else{
+    LD.k=0;lmode='main';lsave();light(0);tone(260,.35,'sawtooth',.05,0,80);if(navigator.vibrate)navigator.vibrate([60,40,60]);
+    lmsg('Verloren – zurück auf 0','#ff6b81');
+  }
+}
+async function lact(a){
+  if(lbusy)return;
+  if(a==='take'){const v=VAL[LD.k];rungFx(LD.k,'#4ade80',40);LD.bal+=v;LD.k=0;lsave();lmsg('+'+fmt(v)+' aufs Guthaben','#4ade80');
+    [784,988,1175].forEach((f,i)=>tone(f,.15,'triangle',.09,i*.07));lrender();lstats(true);return}
+  if(a==='split'){if(LD.k<2)return;const h=VAL[LD.k]/2;LD.bal+=h;LD.k--;lsave();rungFx(LD.k,'#93c5fd',24);
+    lmsg(fmt(h)+' gesichert, weiter mit '+fmt(VAL[LD.k]),'#93c5fd');blip(740,.08);lrender();lstats(true);return}
+  if(a==='back'){lmode='main';lnext=null;lmsg('');lrender();return}
+  if(a==='card'){lmode='card';lcard=draw();lnext=null;lmsg('Höher oder tiefer als '+RANKS[lcard.r]+'?');blip(600,.05);lrender();return}
+  if(a==='color'){lmode='color';lnext=null;lmsg('Rot oder Schwarz?');blip(600,.05);lrender();return}
+  if(a==='risk'){
+    lbusy=true;lmsg('');lrender();const k=LD.k,win=rnd(2)===1,n=18+rnd(4)*2+(win?0:1);
+    // abwechselnd 0 / nächste Stufe – gerade Anzahl Schritte endet oben
+    for(let i=0;i<n;i++){const t=i/n;light(i%2?k+1:0);tone(i%2?900:420,.05,'square',.03);await wait(60+260*t*t)}
+    lbusy=false;await lresult(win);lrender();return;
+  }
+  if(a==='hi'||a==='lo'||a==='red'||a==='black'){
+    lbusy=true;lnext=draw();lrender();
+    const el=lctl.querySelectorAll('.pcard');const nc=el[el.length-1];nc.classList.add('down');void nc.offsetWidth;
+    tone(500,.08,'triangle',.06);await wait(80);nc.classList.remove('down');await wait(550);
+    let win,tie=false;
+    if(a==='hi'||a==='lo'){tie=lnext.r===lcard.r;win=a==='hi'?lnext.r>lcard.r:lnext.r<lcard.r}
+    else win=(SUITS[lnext.s][1]===1)===(a==='red');
+    await lresult(win,tie);await wait(tie||win?650:900);
+    lbusy=false;
+    if(lmode==='card'&&LD.k){lcard=lnext;lnext=null;if(!tie)lmsg($('#ladMsg').textContent+' · '+RANKS[lcard.r]+': höher oder tiefer?','#4ade80')}
+    else lnext=null;
+    lrender();
+  }
+}
+lrender();
+
 /* ---------- Hauptschleife ---------- */
 function frame(now){
   requestAnimationFrame(frame);
   if(page==='chooser')drawChooser(now);
-  else{stepAnim(now);drawWheel(now)}
+  else if(page==='wheel'){stepAnim(now);drawWheel(now)}
   drawFx();
 }
 addEventListener('resize',()=>{sizeCv();sizeFx();WH.discKey='';gutter()});
